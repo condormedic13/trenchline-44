@@ -20,6 +20,8 @@ body.hc #map,body.hc #comp,body.hc #xh,body.hc #ammo,body.hc #hpw,body.hc #sw,bo
 #roombox .rrow{display:flex;gap:8px}#roombox input{flex:1}#rinfo{font-size:12px;color:#bbb;margin-top:4px}
 #chatlog{position:absolute;left:20px;bottom:150px;width:380px;font-size:14px;display:grid;gap:3px}#chatlog div{background:rgba(0,0,0,.35);padding:3px 8px;transition:opacity .6s}#chatlog b.f{color:#8fd18f}#chatlog b.e{color:#f08a7a}#chatlog b{color:#e8a33d}
 #chatin{display:none;position:absolute;left:20px;bottom:116px;width:380px;pointer-events:auto;background:rgba(0,0,0,.6);color:#fff;border:1px solid #e8a33d;padding:7px 9px;font:inherit}
+.tonly{display:none}body.touch .tonly{display:block}#tbdone{display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#e8a33d;color:#1b1408;border:0;padding:10px 18px;font-weight:700;z-index:5;pointer-events:auto}body.edittb #tc .tb{outline:2px dashed #e8a33d;outline-offset:3px}
+.ccard{margin:6px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.15);display:grid}.ccard b{font-size:16px;letter-spacing:.06em;text-transform:uppercase}.ccard span{font-size:12px;color:#e8dcbc}.pst{color:#e8a33d}.opt i.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.3)}.opt[data-lock]{opacity:.45;cursor:not-allowed}
 #medal{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-weight:700;font-size:20px;line-height:1.2;color:#ffd27a;text-align:center;opacity:0;letter-spacing:.06em;text-transform:uppercase}#medal i{display:block;font-style:normal;font-size:34px;color:#e8a33d}#medal small{display:block;font-size:13px;color:#ddd}#medal.on{animation:med 1.8s ease-out}@keyframes med{0%{opacity:0;transform:translateX(-50%) scale(1.6)}12%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 #chal{font-size:12px;color:#bbb;margin:4px 0;display:grid;gap:2px}#chal b{color:#e8a33d;text-transform:uppercase;letter-spacing:.1em;font-size:11px;margin-top:4px}#chal .bar{height:3px;background:rgba(255,255,255,.12)}#chal .bar i{display:block;height:100%;background:#e8a33d}
 #career{font-size:12px;color:#bbb;margin:6px 0 2px;display:grid;gap:2px}#career b{color:#e8a33d;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
@@ -177,7 +179,7 @@ h1 span{color:var(--acc)}
     <div>
       <h1>Trenchline <span>'44</span></h1>
       <div class="sub">Western Front · Autumn 1944</div>
-      <div class="rank" id="rank"></div><div id="career"></div><div id="chal"></div>
+      <div class="rank" id="rank"></div><div id="pcard"></div><button class="ghost" id="prest" style="display:none">Prestige · reset to Private for a star</button><div id="career"></div><div id="chal"></div>
       <p class="brief">The advance has stalled in the mud. Your company holds a zig-zag trench line, and across eighty metres of cratered no man's land the enemy is massing for an assault. Stand on the fire step to shoot, duck below the parapet to live, and do not let them take the trench.</p>
       <div class="keys touchkeys"><b>Left thumb</b><span>Drag anywhere on the left side to move · push all the way forward to sprint</span><b>Right thumb</b><span>Drag to look around · Fire button also turns while held</span><b>Buttons</b><span>Aim, Reload, Jump (climbs out at a trench wall), Crouch, Melee, Swap weapon, Frag, Smoke/AT grenade, Use (ammo crate or machine gun), Recon and Artillery when you earn them</span></div>
       <div class="keys">
@@ -204,6 +206,8 @@ h1 span{color:var(--acc)}
       <div class="opts" id="oM"></div>
       <h4>Time of day</h4><div class="opts" id="oD"></div>
       <h4>Weather</h4><div class="opts" id="oW"></div>
+      <h4>Uniform</h4><div class="opts" id="oO"></div>
+      <h4>Calling card</h4><div class="opts" id="oC"></div>
       <div id="mpbox"><h4>Your name and team</h4><input id="nick" maxlength="16" placeholder="Your name" autocomplete="off"><div class="opts" id="oT"></div><div id="mpinfo"></div><div id="roombox"><h4>Private room</h4><div class="rrow"><input id="rcode" maxlength="20" placeholder="Room code (blank = public match)" autocomplete="off"><button class="ghost" id="rgo">Use room</button></div><div id="rinfo"></div></div></div>
       <h3 style="margin-top:18px">Loadout</h3>
       <h4>Primary weapon</h4><div class="opts" id="oP"></div>
@@ -223,7 +227,7 @@ h1 span{color:var(--acc)}
   </div>
 </div>
 
-<div id="tc"><div id="tcb"></div><div id="tck"></div>
+<div id="tc"><div id="tcb"></div><div id="tck"></div><button id="tbdone">Done moving buttons</button>
  <button data-a="pause" class="tb sm" style="left:50%;top:52px;transform:translateX(-50%)">❚❚</button>
  <button data-a="scores" class="tb sm mpo" style="left:50%;top:96px;transform:translateX(-50%)">Scores</button>
  <button data-a="fire" class="tb fire" style="right:22px;bottom:52px">Fire</button>
@@ -242,8 +246,8 @@ h1 span{color:var(--acc)}
  <button data-a="use" id="tbuse" class="tb sm" style="right:174px;bottom:84px">Use</button>
 </div>
 <div id="rot" class="ov"><div class="card"><h2>Turn your phone sideways</h2><p>Trenchline '44 plays in landscape.</p></div></div>
-<div id="pause" class="ov"><div class="card"><h2>Paused</h2><p>Click resume to lock the mouse again.</p><div class="fb"><textarea id="fbt2" maxlength="1500" rows="2" placeholder="Feedback, bugs or ideas"></textarea><button class="ghost" id="fbs2">Send feedback</button></div><button class="go" id="res">Resume</button><button class="ghost" id="quit">Change loadout</button></div></div>
-<div id="over" class="ov"><div class="card"><h2 id="ovh">Killed in action</h2><div class="row"><span><b id="ow">0</b>Waves</span><span><b id="ok">0</b>Kills</span><span><b id="os">0</b>Score</span></div><p id="ob" style="color:#cfc4ab;font-size:14px"></p><button class="go" id="again">Redeploy</button><button class="ghost" id="relo">Change loadout</button></div></div>
+<div id="pause" class="ov"><div class="card"><h2>Paused</h2><p>Click resume to lock the mouse again.</p><div class="fb"><textarea id="fbt2" maxlength="1500" rows="2" placeholder="Feedback, bugs or ideas"></textarea><button class="ghost" id="fbs2">Send feedback</button></div><button class="go" id="res">Resume</button><button class="ghost tonly" id="tbedit">Move touch buttons</button><button class="ghost tonly" id="tbreset">Reset button layout</button><button class="ghost" id="quit">Change loadout</button></div></div>
+<div id="over" class="ov"><div class="card"><h2 id="ovh">Killed in action</h2><div id="ocard"></div><div class="row"><span><b id="ow">0</b><i id="owl" style="font-style:normal">Waves</i></span><span><b id="ok">0</b>Kills</span><span><b id="os">0</b>Score</span></div><p id="ob" style="color:#cfc4ab;font-size:14px"></p><button class="go" id="again">Redeploy</button><button class="ghost" id="relo">Change loadout</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -591,7 +595,7 @@ function fire(){
  const w=W();if(cd>0||reloading>0||swT>0||sprintT>.5||cycleT>0||P.climb)return;
  if(w===MGW){if(G.mgLock>0)return;G.mgHeat=(G.mgHeat||0)+.05;if(G.mgHeat>=1){G.mgLock=2.2;SND.click();banner('Overheated','Let the barrel cool',1.2);}}
  if(w.cur<=0){SND.click();cd=.25;if(w.reserve>0)startReload();return;}
- w.cur--;cd=w.rate;audio();SND[w.snd]();
+ w.cur--;cd=w.rate;audio();SND[w.snd]();gunTail(w);
  if(w.rocket){fireRocket();recP+=w.kick;kz=.12;kr=.2;shake=Math.max(shake,.25);if(w.cur===0&&w.reserve>0)setTimeout(()=>{if(W()===w&&w.cur===0)startReload();},350);return;}
  ST.shots++;const vm=vmFor(w);vm.fl.visible=true;vm.fl.material.rotation=Math.random()*6;flashT=.05;wFl.intensity=3;
  flashL.position.copy(cam.position);flashL.intensity=2.5;
@@ -620,7 +624,7 @@ function fire(){
  if(w.pump&&w.cur>0){cycleT=w.rate;SND.pump();}
  if(w.cur===0&&w.reserve>0)setTimeout(()=>{if(W()===w&&w.cur===0)startReload();},w.ping?450:250);}
 function startReload(){const w=W();if(reloading>0||w.cur>=w.mag||w.reserve<=0||swT>0)return;reloading=w.reload;SND.reload(w.reload);}
-function kill(e,how,wname){
+function kill(e,how,wname){if(e.tgt){tgtHit(e,how);return;}
  e.dead=true;e.dT=0;e.fall=Math.random()<.5?-1:1;e.fz=rnd(-.5,.5);{const kx=e.p.x-P.p.x,kz=e.p.z-P.p.z,kl=Math.hypot(kx,kz)||1,ks=rnd(1.2,2.6)*(how==='nade'||how==='art'?2.2:1);e.kb=new V(kx/kl*ks,0,kz/kl*ks);if(how!=='enemy'&&how!=='ally'&&how!=='art')e.fall=-1;}G.alive--;
  for(const m of e.parts){const i=hitM.indexOf(m);if(i>=0)hitM.splice(i,1);}
  if(how==='art'){feed('Artillery <span class="w">[Barrage]</span> Enemy soldier');return;}
@@ -972,15 +976,15 @@ function buildLoadout(){const p=PRIM.find(x=>x.id===(G.var==='snp'?'springfield'
 function reset(){
  for(const k of rockets)scene.remove(k.m);rockets.length=0;for(const a of AL)scene.remove(a.g);AL.length=0;for(const e of E)scene.remove(e.g);E.length=0;for(const t of tanks){scene.remove(t.g);stopTankSnd(t);const ci=cols.indexOf(t.col);if(ci>=0)cols.splice(ci,1);}tanks.length=0;hitM.length=0;for(const n of nades)scene.remove(n.m);nades.length=0;smokes.length=0;shells.length=0;for(const p of picks)scene.remove(p.g);picks.length=0;
  const sp=frontPts[9];P.p.set(sp[0],th(sp[0],sp[1]),sp[1]);P.v.set(0,0,0);P.yaw=0;P.pitch=0;P.hp=100;P.armor=0;P.crouch=false;P.lastHit=9;P.climb=null;P.cy=null;
- Object.assign(G,{tankN:0,tankT:0,wave:0,toSpawn:0,alive:0,spawnT:0,inter:6,todT:0,cycInit:0,cutT:0,score:0,kills:0,hsG:0,melG:0,medG:0,tankG:0,supT:0,artT:3,streak:0,reconT:0,xpS:0,mgHeat:0,mgLock:0});KS.recon=KS.art=KS.sup=KS.air=0;resetWire();for(const d of drops)scene.remove(d.g);drops.length=0;if(bomber)bomber.visible=false;medalQ.length=0;G.mk=0;G.hsRow=0;melT=0;G.objP=null;G.dc=null;if(objMark)objMark.visible=false;$('obj').innerHTML='<b>Objective</b>Hold the front-line trench';if(P.mg){vmFor(MGW).g.visible=false;P.mg.g.visible=true;P.mg=null;}if(!MGS.length)buildMGs();
+ Object.assign(G,{tankN:0,tankT:0,wave:0,toSpawn:0,alive:0,spawnT:0,inter:6,todT:0,cycInit:0,cutT:0,score:0,kills:0,hsG:0,melG:0,medG:0,tankG:0,supT:0,artT:3,streak:0,reconT:0,xpS:0,mgHeat:0,mgLock:0});KS.recon=KS.art=KS.sup=KS.air=0;clearTargets();clearDogs();resetWire();for(const d of drops)scene.remove(d.g);drops.length=0;if(bomber)bomber.visible=false;medalQ.length=0;G.mk=0;G.hsRow=0;melT=0;G.objP=null;G.dc=null;if(objMark)objMark.visible=false;$('obj').innerHTML='<b>Objective</b>Hold the front-line trench';if(P.mg){vmFor(MGW).g.visible=false;P.mg.g.visible=true;P.mg=null;}if(!MGS.length)buildMGs();
  buildLoadout();adsT=0;ads=false;reloading=0;swT=0;cd=0;recP=recY=0;cycleT=0;$('feed').innerHTML='';
  banner('Hold the line','Step up onto the fire step to shoot over the parapet',5);}
 function startWave(){if(!MP.on&&G.wave+1>ST.bestWave){ST.bestWave=G.wave+1;saveST();}setTimeout(checkCh,50);if(G.mode!=='mp'){const n=AL.filter(a=>!a.dead).length;if(n<5){for(let k=n;k<5;k++)spawnAlly();if(G.wave>0)feed(`Reinforcements: ${5-n} riflemen joined your section`);}}G.wave++;G.waveT=0;if(G.mode!=='mp'&&G.wave>=2&&E.filter(e=>e.role==='mg'&&!e.dead).length<Math.min(2,G.wave-1)&&Math.random()<.65)setTimeout(spawnMG,rnd(3000,9000));if(G.mode==='solo'&&G.wave>=(G.var==='snp'?1:3)&&E.filter(e=>e.role==='snp'&&!e.dead).length<(G.var==='snp'?3:2)&&Math.random()<(G.var==='snp'?1:.5))setTimeout(()=>{if(G.state==='play'&&G.mode==='solo')spawnSniper();},rnd(4000,12000));G.toSpawn=Math.min(30,(G.toSpawn||0)+4+G.wave*3);G.tankN=G.wave>=3&&Math.random()<.12?1:0;G.tankT=10;SND.whistleCmd();banner('Wave '+G.wave,G.wave===1?'Whistles across the field. They are going over the top!':`${G.toSpawn} enemy soldiers attacking`);}
-function die(){G.streak=0;G.hsRow=0;if(!MP.on){ST.deaths++;ST.bestWave=Math.max(ST.bestWave,G.wave);saveST();}if(MP.on){mpDie();return;}G.dc={t:0,k:P.killer||null};banner('You were killed',P.killer?'By '+killerName(P.killer)+' · '+Math.round(P.killer.distanceTo(P.p))+' m away':'',3.2);for(const v of Object.values(vmCache))v.g.visible=false;$('xh').style.opacity=0;$('hpn').textContent=0;$('hpf').style.width='0%';window.__hpL=-1;G.state='dead';ads=false;trig=false;document.exitPointerLock&&document.exitPointerLock();if(G.score>G.best){G.best=G.score;store.set('t44-best',G.best);}
+function die(){G.streak=0;$('ocard').innerHTML=cardHTML();G.hsRow=0;if(!MP.on){ST.deaths++;ST.bestWave=Math.max(ST.bestWave,G.wave);saveST();}if(MP.on){mpDie();return;}G.dc={t:0,k:P.killer||null};banner('You were killed',P.killer?'By '+killerName(P.killer)+' · '+Math.round(P.killer.distanceTo(P.p))+' m away':'',3.2);for(const v of Object.values(vmCache))v.g.visible=false;$('xh').style.opacity=0;$('hpn').textContent=0;$('hpf').style.width='0%';window.__hpL=-1;G.state='dead';ads=false;trig=false;document.exitPointerLock&&document.exitPointerLock();if(G.score>G.best){G.best=G.score;store.set('t44-best',G.best);}
  $('ow').textContent=Math.max(0,G.wave-1);$('ok').textContent=G.kills;$('os').textContent=G.score;$('ob').textContent='Best score: '+G.best;
  setTimeout(()=>{if(G.state!=='dead')return;G.dc=null;$('over').style.display='grid';$('hud').style.display='none';},3200);}
 function lock(){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true;});}catch(e){noLock=true;}}
-function deploy(){audio();applyTime();$('ovh').textContent='Killed in action';$('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';G.var=['surv','hc','snp'].includes(LO.m)?LO.m:'';applyWx();reset();G.state='play';if(LO.m==='mp'&&ROOM&&ROOMST==='on'){MP.name=cleanName(LO.nick)||'Soldier';mpStart();}else{G.mode=LO.m==='atk'?'atk':'solo';G.var=['surv','hc','snp'].includes(LO.m)?LO.m:'';document.body.classList.toggle('hc',G.var==='hc');ST.games++;saveST();for(let k=0;k<5;k++)spawnAlly();if(G.mode==='atk')setupAttack();}lock();window.tcOri&&tcOri();}
+function deploy(){audio();applyTime();$('ovh').textContent='Killed in action';$('owl').textContent='Waves';$('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';G.var=['surv','hc','snp'].includes(LO.m)?LO.m:'';applyWx();reset();G.state='play';if(LO.m==='mp'&&ROOM&&ROOMST==='on'){MP.name=cleanName(LO.nick)||'Soldier';mpStart();}else{G.mode=LO.m==='atk'?'atk':'solo';G.var=['surv','hc','snp'].includes(LO.m)?LO.m:'';document.body.classList.toggle('hc',G.var==='hc');ST.games++;saveST();if(LO.m==='train')setupTrain();else for(let k=0;k<5;k++)spawnAlly();if(G.mode==='atk')setupAttack();}applyOutfit();lock();window.tcOri&&tcOri();}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked&&G.state==='play'&&!TOUCH){G.state='pause';$('pause').style.display='grid';trig=false;}});
 document.addEventListener('pointerlockerror',()=>{noLock=true;});
 $('go').onclick=deploy;$('again').onclick=deploy;
@@ -993,7 +997,7 @@ const RANKS=['Private','Private First Class','Corporal','Sergeant','Staff Sergea
 let XP=store.get('t44-xp',0);
 function lvlInfo(x){let l=0,need=400,acc=0;while(x>=acc+need){acc+=need;l++;need=400+l*250;}return{l,into:x-acc,need,rank:RANKS[Math.min(l,RANKS.length-1)]+(l>=RANKS.length?' ★'+(l-RANKS.length+1):'')};}
 function addXP(n){if(n<=0)return;const a=lvlInfo(XP).l;XP+=n;store.set('t44-xp',XP);const b=lvlInfo(XP);if(b.l>a){banner('Promoted!',b.rank,3.5);SND.ping&&SND.ping();feed(`<span class="w">Promoted to ${esc(b.rank)}</span>`);}}
-function rankHTML(){const i=lvlInfo(XP);return `<b>${esc(i.rank)}</b> · Level ${i.l+1}<div class="xpb"><i style="width:${Math.round(i.into/i.need*100)}%"></i></div><small>${i.into} / ${i.need} XP to next rank</small>`;}
+function rankHTML(){const i=lvlInfo(XP);return `${ST.prestige?'<span class="pst">'+'★'.repeat(Math.min(ST.prestige,5))+' Prestige '+ST.prestige+'</span> ':''}<b>${esc(i.rank)}</b> · Level ${i.l+1}<div class="xpb"><i style="width:${Math.round(i.into/i.need*100)}%"></i></div><small>${i.into} / ${i.need} XP to next rank</small>`;}
 
 // killstreaks
 const KS={recon:0,art:0,sup:0,air:0};
@@ -1001,6 +1005,7 @@ function streakKill(){G.streak=(G.streak||0)+1;
  if(G.streak===3&&!KS.recon){KS.recon=1;banner('Recon plane ready',TOUCH?'Tap Recon to call it in':'Press 3 to call it in',3);SND.ping&&SND.ping();}
  if(G.streak===4&&!KS.sup){KS.sup=1;banner('Supply drop ready',TOUCH?'Tap Supply to call it in':'Press 5 to call it in',3);SND.ping&&SND.ping();}
  if(G.streak===6&&!MP.on)giveArmour();
+ if(G.streak===8&&!MP.on)releaseDogs();
  if(G.streak===7&&!KS.air){KS.air=1;banner('Air strike ready',TOUCH?'Aim, then tap Air strike':'Aim down the field, then press 6',3);SND.ping&&SND.ping();}
  if(G.streak===5&&!KS.art){KS.art=1;banner('Artillery ready',TOUCH?'Aim, then tap Artillery':'Aim at a spot, then press 4',3);SND.ping&&SND.ping();}}
 let plane=null;
@@ -1011,7 +1016,7 @@ function callArt(){if(!KS.art||G.state!=='play')return;KS.art=0;ksUsed();const f
  const c=o.addScaledVector(f,tt);feed('<span class="w">Artillery barrage inbound!</span>');banner('Artillery inbound','Get your head down',2);
  for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*9,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;shells.push({p:new V(x,th(x,z),z),t:1.6+i*.42,o:'part'});}
  SND.whistle(Math.hypot(c.x-P.p.x,c.z-P.p.z));}
-function updStreaks(dt){updCycle(dt);if(!MP.on)updCut(dt);updWx(dt);updAmbient(dt);updSteps(dt,Math.hypot(P.v.x,P.v.z),sprintT>.5);updDrops(dt);updAir(dt);updMedals(dt);
+function updStreaks(dt){updTrain(dt);updDogs(dt);updCycle(dt);if(!MP.on)updCut(dt);updWx(dt);updAmbient(dt);updSteps(dt,Math.hypot(P.v.x,P.v.z),sprintT>.5);updDrops(dt);updAir(dt);updMedals(dt);
  if(G.reconT>0){G.reconT-=dt;for(const e of E)if(!e.dead)e.seen=Math.max(e.seen,.95);if(MP.on)for(const r of MP.rem.values())r.seen=Math.max(r.seen||0,.95);}
  if(plane&&plane.visible){const t=plane.userData.t+=dt;plane.position.set(-170+t*26,70,-35);plane.rotation.set(0,Math.PI/2,0);if(t>13)plane.visible=false;}}
 
@@ -1269,9 +1274,74 @@ function chatPeer(peer,ps){const c=ps.ch;if(!c||typeof c.m!=='string'||typeof c.
 const ROOMCODE=(/[#&]room=([a-z0-9-]{1,20})/i.exec(location.hash)||[])[1]||'';
 function useRoom(){const c=($('rcode').value||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);location.hash=c?'room='+c:'';location.reload();}
 
+/* ---------- batch 6: training range, prestige, outfits, calling cards, attack dogs, gun echo, movable touch buttons ---------- */
+// training range
+const tgts=[];const tgtM=new R.MeshLambertMaterial({color:0x8a6a42}),tgtR=new R.MeshBasicMaterial({color:0xd8d0b8});
+function mkTarget(x,z){const y=th(x,z);const piv=new R.Group();piv.position.set(x,y,z);const b=new R.Mesh(B(.55,1.25,.06),tgtM);b.position.y=.62;const h=new R.Mesh(new R.CylinderGeometry(.17,.17,.06,12),tgtM);h.rotation.x=Math.PI/2;h.position.y=1.42;
+ const ring=new R.Mesh(new R.RingGeometry(.1,.14,16),tgtR);ring.position.set(0,.85,.035);piv.add(b,h,ring);scene.add(piv);
+ const e={tgt:true,g:piv,p:piv.position,hp:1,dead:false,parts:[b,h],up:0,life:rnd(2.4,3.6),st:0};b.userData.e=e;b.userData.part='body';h.userData.e=e;h.userData.part='head';piv.rotation.x=-Math.PI/2;return e;}
+function setupTrain(){G.mode='train';G.inter=1e9;G.trT=60;G.trHits=0;G.trHead=0;G.trNext=1;$('obj').innerHTML='<b>Training range</b>Hit as many pop-up targets as you can in 60 seconds';banner('Training range','Targets pop up across no man\'s land · 60 seconds',3);}
+function popTarget(){const d=rnd(18,70),a=rnd(-.5,.5),x=P.p.x+Math.sin(a)*d*.9,z=P.p.z-Math.cos(a)*d;const e=mkTarget(x,z);tgts.push(e);for(const m of e.parts)hitM.push(m);}
+function tgtHit(e,how){e.dead=true;G.trHits++;const hd=how==='head';if(hd)G.trHead++;const pts=hd?150:100;G.score+=pts;pop('+'+pts,hd?'Headshot':'Target down');ST.shotsRange=(ST.shotsRange||0)+1;for(const m of e.parts){const i=hitM.indexOf(m);if(i>=0)hitM.splice(i,1);}}
+function clearTargets(){for(const e of tgts){scene.remove(e.g);for(const m of e.parts){const i=hitM.indexOf(m);if(i>=0)hitM.splice(i,1);}}tgts.length=0;}
+function updTrain(dt){if(G.mode!=='train'||G.state!=='play')return;G.trT-=dt;G.trNext-=dt;
+ if(G.trNext<=0&&tgts.filter(e=>!e.dead).length<3){G.trNext=rnd(.5,1.3);popTarget();}
+ for(let i=tgts.length-1;i>=0;i--){const e=tgts[i];e.st+=dt;const want=e.dead||e.st>e.life?-Math.PI/2:0;e.g.rotation.x+=(want-e.g.rotation.x)*Math.min(1,dt*12);
+  if(!e.dead&&e.st>e.life){e.dead=true;for(const m of e.parts){const j=hitM.indexOf(m);if(j>=0)hitM.splice(j,1);}}
+  if(e.dead&&e.g.rotation.x<-1.5){scene.remove(e.g);tgts.splice(i,1);}}
+ if(G.trT<=0){G.trT=0;const best=store.get('t44-range',0);if(G.trHits>best)store.set('t44-range',G.trHits);addXP(G.trHits*10);
+  G.state='dead';trig=false;document.exitPointerLock&&document.exitPointerLock();for(const v of Object.values(vmCache))v.g.visible=false;
+  $('ocard').innerHTML=cardHTML();$('ovh').textContent='Range complete';$('owl').textContent='Headshots';$('ow').textContent=G.trHead;$('ok').textContent=G.trHits;$('os').textContent=G.score;$('ob').textContent='Best range: '+Math.max(best,G.trHits)+' targets · +'+G.trHits*10+' XP';
+  setTimeout(()=>{$('over').style.display='grid';$('hud').style.display='none';},900);}}
+// prestige, outfits, calling cards
+ST.prestige=ST.prestige||0;
+function doPrestige(){if(lvlInfo(XP).l<RANKS.length-1)return;if(!confirm('Prestige? Your rank goes back to Private, and you get a prestige star and a new calling card.'))return;ST.prestige++;XP=0;store.set('t44-xp',0);saveST();banner('Prestige '+ST.prestige,'Back to Private · new calling card unlocked',3);renderMenu();}
+const OUTFITS=[{id:'olive',name:'Olive drab',c:0x6f6a45,lv:0},{id:'forest',name:'Forest green',c:0x4a5a36,lv:2},{id:'desert',name:'Desert tan',c:0xa48c5e,lv:4},{id:'winter',name:'Winter white',c:0xcfcfc6,lv:6},{id:'navy',name:'Navy blue',c:0x2f3a52,lv:9},{id:'black',name:'Night ops',c:0x24241f,lv:12}];
+function outfitOK(o){return ST.prestige>0||lvlInfo(XP).l>=o.lv;}
+function applyOutfit(){const o=OUTFITS.find(x=>x.id===LO.out&&outfitOK(x))||OUTFITS[0];M.sleeve.color.set(o.c);if(!M.sleeve.map)M.sleeve.color.convertSRGBToLinear();}
+const CARDS=[{id:'recruit',name:'Recruit',how:'Always unlocked',ok:()=>true,bg:'linear-gradient(120deg,#3b3a2c,#5d5a42)'},
+ {id:'rat',name:'Trench Rat',how:'Kill 50 enemies',ok:()=>ST.kills>=50,bg:'linear-gradient(120deg,#2f2a22,#6b4f2f)'},
+ {id:'eye',name:'Eagle Eye',how:'Get 25 headshots',ok:()=>ST.heads>=25,bg:'linear-gradient(120deg,#1f2b38,#4f7090)'},
+ {id:'tank',name:'Tank Hunter',how:'Destroy 3 tanks',ok:()=>(ST.tanks||0)>=3,bg:'linear-gradient(120deg,#3a1d14,#9a4a22)'},
+ {id:'iron',name:'Iron Line',how:'Reach wave 10',ok:()=>ST.bestWave>=10,bg:'linear-gradient(120deg,#2a2a2a,#7a7a70)'},
+ {id:'range',name:'Range Master',how:'Hit 25 targets on the range',ok:()=>store.get('t44-range',0)>=25,bg:'linear-gradient(120deg,#22301c,#7c9a3c)'},
+ {id:'gold',name:'Prestige',how:'Prestige once',ok:()=>ST.prestige>0,bg:'linear-gradient(120deg,#4a3410,#e8a33d)'}];
+function cardHTML(){const c=CARDS.find(x=>x.id===LO.card&&x.ok())||CARDS[0];return `<div class="ccard" style="background:${c.bg}"><b>${esc(LO.nick||'Soldier')}</b><span>${esc(c.name)}${ST.prestige?' · '+'★'.repeat(Math.min(ST.prestige,5)):''}</span></div>`;}
+function renderCosm(){$('oO').innerHTML=OUTFITS.map(o=>{const ok=outfitOK(o);return `<button class="opt" data-k="out" data-v="${o.id}" ${ok?'':'data-lock="1"'} aria-pressed="${(LO.out||'olive')===o.id}"><i class="sw" style="background:#${o.c.toString(16).padStart(6,'0')}"></i>${o.name}<small>${ok?'Unlocked':'Level '+(o.lv+1)}</small></button>`;}).join('');
+ $('oC').innerHTML=CARDS.map(c=>{const ok=c.ok();return `<button class="opt" data-k="card" data-v="${c.id}" ${ok?'':'data-lock="1"'} aria-pressed="${(LO.card||'recruit')===c.id}">${c.name}<small>${ok?'Unlocked':c.how}</small></button>`;}).join('');
+ $('pcard').innerHTML=cardHTML();$('prest').style.display=lvlInfo(XP).l>=RANKS.length-1?'block':'none';}
+// attack dogs
+const dogs=[];const dogM=new R.MeshLambertMaterial({color:0x3b2a1c});
+function mkDog(){const g=new R.Group();const b=new R.Mesh(B(.32,.32,.9),dogM);b.position.y=.55;g.add(b);const h=new R.Mesh(B(.24,.26,.34),dogM);h.position.set(0,.78,.55);g.add(h);const sn=new R.Mesh(B(.14,.12,.2),dogM);sn.position.set(0,.72,.78);g.add(sn);
+ const legs=[];for(const[x,z]of[[-.11,.32],[.11,.32],[-.11,-.32],[.11,-.32]]){const l=new R.Group();l.position.set(x,.45,z);const m=new R.Mesh(B(.08,.45,.08),dogM);m.position.y=-.22;l.add(m);g.add(l);legs.push(l);}
+ const t=new R.Mesh(B(.05,.05,.35),dogM);t.position.set(0,.72,-.55);t.rotation.x=-.6;g.add(t);return{g,legs};}
+function releaseDogs(){for(let i=0;i<3;i++){const d=mkDog();const a=i*2.1;d.g.position.set(P.p.x+Math.sin(a)*1.5,P.p.y,P.p.z+Math.cos(a)*1.5);scene.add(d.g);dogs.push({...d,p:d.g.position,t:35,tg:null,bite:0,ph:rnd(0,6)});}
+ banner('Attack dogs released','They hunt down nearby enemies for 35 seconds',2.5);feed('<span class="w">Attack dogs released</span>');SND.ping&&SND.ping();}
+function updDogs(dt){for(let i=dogs.length-1;i>=0;i--){const d=dogs[i];d.t-=dt;
+ if(!d.tg||d.tg.dead){d.tg=null;let bd=90;for(const e of E){if(e.dead||e.role==='mg'||dogs.some(o=>o!==d&&o.tg===e))continue;const k=e.p.distanceTo(d.p);if(k<bd){bd=k;d.tg=e;}}}
+ let tx,tz,mv=0;if(d.tg&&d.t>0){tx=d.tg.p.x;tz=d.tg.p.z;}else{tx=P.p.x;tz=P.p.z;}
+ const dx=tx-d.p.x,dz=tz-d.p.z,L=Math.hypot(dx,dz);
+ if(d.tg&&L<1.1){d.bite+=dt;if(d.bite>.7){d.bite=0;SND.hit&&SND.hit();impact(d.tg.p.clone().add(new V(0,1,0)),true);kill(d.tg,'dog','Attack dog');d.tg=null;}}
+ else if(L>(d.tg?1:2.5)){mv=Math.min(L,(d.tg?9:6)*dt);d.p.x+=dx/L*mv;d.p.z+=dz/L*mv;d.g.rotation.y=Math.atan2(dx,dz);}
+ d.p.y=th(d.p.x,d.p.z);d.ph+=dt*(mv>0?16:0);for(let k=0;k<4;k++)d.legs[k].rotation.x=Math.sin(d.ph+(k%2?Math.PI:0)+(k>1?1.2:0))*.7*(mv>0?1:0);
+ if(d.t<=0&&L<3){scene.remove(d.g);dogs.splice(i,1);}else if(d.t<-15){scene.remove(d.g);dogs.splice(i,1);}}}
+function clearDogs(){for(const d of dogs)scene.remove(d.g);dogs.length=0;}
+// gun echo and body
+function gunTail(w){if(!A||w.rocket)return;const big=w.snd==='rifle'||w.snd==='rifle2'||w.snd==='shotgun'?1:w.snd==='pistol'?.6:.75;
+ tn(70,32,.22*big,.35*big,'sine');nz(.5,900,200,.07*big,'lowpass',.7,.14);nz(.6,700,160,.045*big,'lowpass',.7,.33);nz(.8,500,120,.025*big,'lowpass',.7,.58);}
+// movable touch buttons
+let EDITTB=false;
+function applyTB(){const m=store.get('t44-tb',{});for(const b of document.querySelectorAll('#tc .tb')){const k=b.dataset.a;if(m[k]){b.style.left=m[k][0]+'%';b.style.top=m[k][1]+'%';b.style.right='auto';b.style.bottom='auto';b.style.transform='translate(-50%,-50%)';}}}
+function editTB(on){EDITTB=on;document.body.classList.toggle('edittb',on);$('tbdone').style.display=on?'block':'none';if(on){$('pause').style.display='none';document.body.classList.add('playing');}else{$('pause').style.display='grid';}}
+(function(){let drag=null;
+ document.addEventListener('touchstart',e=>{if(!EDITTB)return;const b=e.target.closest&&e.target.closest('#tc .tb');if(!b)return;e.preventDefault();e.stopPropagation();drag=b;},{capture:true,passive:false});
+ document.addEventListener('touchmove',e=>{if(!EDITTB||!drag)return;e.preventDefault();e.stopPropagation();const t=e.touches[0],x=clamp(t.clientX/innerWidth*100,4,96),y=clamp(t.clientY/innerHeight*100,6,94);drag.style.left=x+'%';drag.style.top=y+'%';drag.style.right='auto';drag.style.bottom='auto';drag.style.transform='translate(-50%,-50%)';},{capture:true,passive:false});
+ document.addEventListener('touchend',e=>{if(!EDITTB||!drag)return;e.stopPropagation();const m=store.get('t44-tb',{});m[drag.dataset.a]=[parseFloat(drag.style.left),parseFloat(drag.style.top)];store.set('t44-tb',m);drag=null;},{capture:true});})();
+function resetTB(){store.set('t44-tb',{});location.reload();}
+
 /* ---------- menu ---------- */
 const TODS=[{id:'dusk',name:'Dusk',cls:'Grey autumn evening'},{id:'night',name:'Night',cls:'Dark · flares light the field'},{id:'cycle',name:'Dusk to night',cls:'Light fades during the battle'}];
-const MODES=[{id:'solo',name:'Solo',cls:'Hold the line against AI waves'},{id:'atk',name:'Attack',cls:'Go over the top and take their trench'},{id:'surv',name:'Survival',cls:'Waves · no health regen · medkits from kills'},{id:'hc',name:'Hardcore',cls:'Waves · no HUD · everything is deadlier'},{id:'snp',name:'Sniper only',cls:'Waves · Springfield only · enemy marksmen'},{id:'mp',name:'Multiplayer',cls:'Team Deathmatch · Allies vs Axis'}];
+const MODES=[{id:'solo',name:'Solo',cls:'Hold the line against AI waves'},{id:'atk',name:'Attack',cls:'Go over the top and take their trench'},{id:'surv',name:'Survival',cls:'Waves · no health regen · medkits from kills'},{id:'hc',name:'Hardcore',cls:'Waves · no HUD · everything is deadlier'},{id:'snp',name:'Sniper only',cls:'Waves · Springfield only · enemy marksmen'},{id:'train',name:'Training range',cls:'60 seconds of pop-up targets'},{id:'mp',name:'Multiplayer',cls:'Team Deathmatch · Allies vs Axis'}];
 const TEAMS=[{id:'auto',name:'Auto',cls:'Join the smaller team'},{id:'A',name:'Allies',cls:'South trench'},{id:'X',name:'Axis',cls:'North trench'}];
 function renderMenu(){
  const opt=(list,key,el)=>{$(el).innerHTML=list.map(o=>`<button class="opt" data-k="${key}" data-v="${o.id}" aria-pressed="${LO[key]===o.id}">${o.name}<small>${o.cls}</small></button>`).join('');};
@@ -1281,8 +1351,8 @@ function renderMenu(){
  const p=PRIM.find(x=>x.id===LO.p)||PRIM[0],e=EQUIP.find(x=>x.id===LO.e)||EQUIP[0];
  const st=[['Damage',Math.min(1,p.dmg*(p.pellets?p.pellets*.5:1)/150)],['Fire rate',Math.min(1,.085/p.rate)],['Accuracy',1-p.spread/.09],['Mobility',(p.mob-.8)/.35],['Magazine',Math.min(1,p.mag/32)]];
  $('st').innerHTML=st.map(([n,v])=>`<span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v,.06,1)*100)}%"></i></div>`).join('');
- $('eqd').textContent=e.d;$('rank').innerHTML=rankHTML();$('career').innerHTML=careerHTML();$('chal').innerHTML=chHTML();$('best').textContent=G.best?'Best score: '+G.best:'';$('sens').value=sens;showProg();}
-document.querySelector('.lo').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;LO[b.dataset.k]=b.dataset.v;store.set('t44-lo',LO);renderMenu();});
+ $('eqd').textContent=e.d;$('rank').innerHTML=rankHTML();$('career').innerHTML=careerHTML();renderCosm();applyOutfit();$('chal').innerHTML=chHTML();$('best').textContent=G.best?'Best score: '+G.best:'';$('sens').value=sens;showProg();}
+document.querySelector('.lo').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.dataset.lock)return;LO[b.dataset.k]=b.dataset.v;store.set('t44-lo',LO);renderMenu();});
 $('nick').oninput=e=>{LO.nick=cleanName(e.target.value);store.set('t44-lo',LO);};
 $('sens').oninput=e=>{sens=+e.target.value;store.set('t44-sens',sens);};
 const FB_SITE='https://trenchline-44-mu.vercel.app';
@@ -1293,7 +1363,7 @@ async function sendFb(t,info){const m=(t.value||'').trim();if(m.length<2){t.focu
   catch(e){if(info)info.textContent='Could not send right now. Try again later.';else pop('Could not send','Try again later');}return;}
  window.open(FB_SITE+'/feedback?msg='+encodeURIComponent(m)+'&mode='+encodeURIComponent(meta.mode)+'&device='+encodeURIComponent(meta.device),'_blank','noopener');t.value='';if(info)info.textContent='Opened the feedback page in a new tab. Press Send there.';else pop('Feedback page opened','Press Send there');}
 $('fbs').onclick=()=>sendFb($('fbt'),$('fbi'));$('fbs2').onclick=()=>sendFb($('fbt2'),null);
-$('rgo').onclick=useRoom;$('rcode').value=ROOMCODE;$('rinfo').textContent=ROOMCODE?`You're in private room "${ROOMCODE}". Friends join by entering the same code, or by opening this exact link.`:'Pick any code and share it with friends to play only with them.';if(NET!=='p2p')$('roombox').style.display='none';
+$('rgo').onclick=useRoom;$('prest').onclick=doPrestige;$('tbedit').onclick=()=>editTB(true);$('tbdone').onclick=()=>editTB(false);$('tbreset').onclick=resetTB;applyTB();$('rcode').value=ROOMCODE;$('rinfo').textContent=ROOMCODE?`You're in private room "${ROOMCODE}". Friends join by entering the same code, or by opening this exact link.`:'Pick any code and share it with friends to play only with them.';if(NET!=='p2p')$('roombox').style.display='none';
 let VOL=store.get('t44-vol',1),FOV=store.get('t44-fov',72),GFX=store.get('t44-gfx',LOWGFX?'low':'high'),SHOWFPS=store.get('t44-fps',false);
 function applyGfx(){ren.setPixelRatio(Math.min(devicePixelRatio||1,GFX==='low'?1:1.5));ren.setSize(innerWidth,innerHeight);sun.castShadow=GFX!=='low';$('gfxH').setAttribute('aria-pressed',GFX==='high');$('gfxL').setAttribute('aria-pressed',GFX==='low');}
 $('vol').value=VOL;$('mus').value=MUSVOL;$('mus').oninput=e=>{MUSVOL=+e.target.value;store.set('t44-mus',MUSVOL);};$('fov').value=FOV;$('fovv').textContent=FOV+'°';$('fpsc').checked=SHOWFPS;applyGfx();
@@ -1333,7 +1403,7 @@ if(TOUCH){document.body.classList.add('touch');noLock=true;
  // phones: go full screen in landscape when the game starts
  const fs=()=>{const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}};
  for(const id of ['go','again','res'])$(id).addEventListener('click',fs);
- const ori=()=>{document.body.classList.toggle('mp',!!MP.on);document.body.classList.toggle('playing',G.state==='play');if(G.state==='play'&&G.eq){$('tbuse').style.display=P.mg||nearMG()||G.nearWire||G.supT<=0&&P.p.distanceTo(SUP)<2.6?'block':'none';$('tbrec').style.display=KS.recon?'block':'none';$('tbart').style.display=KS.art?'block':'none';$('tbsup').style.display=KS.sup?'block':'none';$('tbair').style.display=KS.air?'block':'none';$('tbalt').textContent=G.eq.sat?'Satchel':G.eq.at?'AT':'Smoke';$('tbalt').style.display=(G.eq.sat?G.sat:G.eq.at?G.at:G.smoke)>0?'block':'none';}$('rot').style.display=innerHeight>innerWidth&&G.state==='play'?'grid':'none';};addEventListener('resize',ori);setInterval(ori,400);window.tcOri=ori;
+ const ori=()=>{document.body.classList.toggle('mp',!!MP.on);document.body.classList.toggle('playing',G.state==='play'||EDITTB);if(G.state==='play'&&G.eq){$('tbuse').style.display=P.mg||nearMG()||G.nearWire||G.supT<=0&&P.p.distanceTo(SUP)<2.6?'block':'none';$('tbrec').style.display=KS.recon?'block':'none';$('tbart').style.display=KS.art?'block':'none';$('tbsup').style.display=KS.sup?'block':'none';$('tbair').style.display=KS.air?'block':'none';$('tbalt').textContent=G.eq.sat?'Satchel':G.eq.at?'AT':'Smoke';$('tbalt').style.display=(G.eq.sat?G.sat:G.eq.at?G.at:G.smoke)>0?'block':'none';}$('rot').style.display=innerHeight>innerWidth&&G.state==='play'?'grid':'none';};addEventListener('resize',ori);setInterval(ori,400);window.tcOri=ori;
  $('pause').querySelector('p').textContent='Tap resume to carry on.';
 }
 
@@ -1429,7 +1499,7 @@ function hud(dt){
  $('ammo').classList.toggle('low',w.cur<=Math.ceil(w.mag/4));
  $('eq').textContent=`Frag ×${G.frag}`+(G.eq.smoke?`   Smoke ×${G.smoke}`:'')+(G.eq.at?`   AT ×${G.at}`:'')+(G.eq.sat?`   Satchel ×${G.sat}`:'');
  $('sw').textContent=`1 ${WS[0].name}   2 ${WS[1].name}`+(WS[1].rocket?` (${WS[1].cur+WS[1].reserve})`:'');
- $('sc').textContent=G.score;$('wv').textContent=G.mode==='atk'?`Attack · ${G.alive} defenders`:'Wave '+Math.max(1,G.wave)+(G.inter>0&&G.wave>0?` · next in ${Math.ceil(G.inter)}s`:G.wave>0?` · ${G.toSpawn+G.alive+(G.tankN||0)} left`:'');$('kl').textContent=G.kills;
+ $('sc').textContent=G.score;$('wv').textContent=G.mode==='train'?`Range · ${Math.ceil(G.trT||0)}s · ${G.trHits||0} hits`:G.mode==='atk'?`Attack · ${G.alive} defenders`:'Wave '+Math.max(1,G.wave)+(G.inter>0&&G.wave>0?` · next in ${Math.ceil(G.inter)}s`:G.wave>0?` · ${G.toSpawn+G.alive+(G.tankN||0)} left`:'');$('kl').textContent=G.kills;
  const intr=inTrench(P.p.x,P.p.z,P.p.y),exposed=!intr||(P.p.y+P.eye>base(P.p.x,P.p.z)+.35);
  {const h=Math.max(0,Math.min(100,Math.round(P.hp)));if(h!==window.__hpL){window.__hpL=h;$('hpn').textContent=h;$('hpf').style.width=h+'%';$('arm').textContent=P.armor>0?'Armour '+Math.ceil(P.armor):'';$('hpw').className=h<=30?'low':h<=60?'mid':'';}}
  $('stance').textContent=!intr?'Over the top · exposed':exposed?'On the fire step · exposed':'In cover below the parapet';
