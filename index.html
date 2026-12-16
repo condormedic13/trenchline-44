@@ -438,7 +438,7 @@ const BAZ={id:'bazooka',name:'RPG',cls:'Rocket launcher',model:'rpg',mag:1,res:4
 const SIDE=[
  {id:'colt',name:'Hi-Power',cls:'Pistol · 13 rounds',model:'bhp',mag:13,res:52,rate:.12,auto:0,dmg:42,head:2.5,spread:.035,ads:.008,kick:.035,reload:1.6,fov:62,mob:1.15,snd:'pistol',b:{pistol:1}},
  {id:'revolver',name:'Revolver',cls:'Six-shot · hits hard',mag:6,res:30,rate:.32,auto:0,dmg:68,head:2.5,spread:.03,ads:.005,kick:.06,reload:2.4,fov:60,mob:1.15,snd:'rifle2',b:{pistol:1,rev:1}}];
-SIDE.push({...BAZ,cls:'Rocket launcher · 1 shot',res:4});
+SIDE.push({...BAZ,cls:'Rocket launcher · 5 shots',mag:5,res:10,reload:3.2});
 const EQUIP=[
  {id:'frag',name:'Frag grenades',cls:'6 frags',d:'Six fragmentation grenades. Three-second fuse, lethal within about 5 metres. Ideal for clearing a trench bay.',frag:6,smoke:0,am:1},
  {id:'smoke',name:'Frags + Smoke',cls:'4 frags · 3 smoke',d:'Four frags and three smoke grenades. Enemy riflemen cannot see through the smoke screen.',frag:4,smoke:3,am:1},
