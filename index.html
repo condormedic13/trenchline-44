@@ -65,6 +65,12 @@ a{color:var(--acc)}
 #scope:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000}
 #scope i{position:absolute;left:50%;top:50%;width:3px;height:33vmin;margin-left:-1px;background:#000}
 #stance{position:absolute;left:18px;bottom:22px;font-size:13px;opacity:.85}
+#hpw{position:absolute;left:18px;bottom:46px;width:240px}
+#hpw .hl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#hpw .hl b{font-size:26px;font-weight:700;letter-spacing:0}
+#hpw .hb{height:10px;margin-top:3px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
+#hpw .hb i{display:block;height:100%;width:100%;background:#7fb069;transition:width .15s}
+#hpw.mid .hb i{background:#e8a33d}#hpw.low .hb i{background:#c8402f}#hpw.low .hl b{color:#ff6a55}
 .ov{position:fixed;inset:0;display:none;overflow:auto}
 #menu{display:block;background:linear-gradient(90deg,rgba(18,17,13,.93) 0,rgba(18,17,13,.8) 46%,rgba(18,17,13,.3) 100%)}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
@@ -129,6 +135,7 @@ h1 span{color:var(--acc)}
   <div id="hint"></div>
   <div id="sw"></div>
   <div id="ammo"><div class="n"><span id="mg">8</span> <small>/ <span id="rs">0</span></small></div><div class="nm" id="wn"></div><div class="eq" id="eq"></div></div>
+  <div id="hpw"><div class="hl"><span>Health</span><b id="hpn">100</b></div><div class="hb"><i id="hpf"></i></div></div>
   <div id="stance"></div>
   <div id="sb"></div>
 </div>
@@ -994,6 +1001,7 @@ function hud(dt){
  $('sw').textContent=`1 ${WS[0].name}   2 ${WS[1].name}`+(WS[1].rocket?` (${WS[1].cur+WS[1].reserve})`:'');
  $('sc').textContent=G.score;$('wv').textContent='Wave '+Math.max(1,G.wave)+(G.inter>0&&G.wave>0?` · next in ${Math.ceil(G.inter)}s`:G.wave>0?` · ${G.toSpawn+G.alive+(G.tankN||0)} left`:'');$('kl').textContent=G.kills;
  const intr=inTrench(P.p.x,P.p.z,P.p.y),exposed=!intr||(P.p.y+P.eye>base(P.p.x,P.p.z)+.35);
+ {const h=Math.max(0,Math.min(100,Math.round(P.hp)));if(h!==window.__hpL){window.__hpL=h;$('hpn').textContent=h;$('hpf').style.width=h+'%';$('hpw').className=h<=30?'low':h<=60?'mid':'';}}
  $('stance').textContent=!intr?'Over the top · exposed':exposed?'On the fire step · exposed':'In cover below the parapet';
  const nearSup=P.p.distanceTo(SUP)<2.6;const h=$('hint');
  let hint='';
