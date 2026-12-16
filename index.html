@@ -782,7 +782,7 @@ function initRoom(){
  ROOM.onPeers(ch=>{
   let n=0;const live=new Set();
   for(const pr of ch.peers){if(pr.sameTab){MP.peer=pr.peer;continue;}const ps=pr.presence||{};if(ps.mp===1){n++;live.add(pr.peer);if(MP.on)mpPeer(pr.peer,ps);chatPeer(pr.peer,ps);}}
-  MP.online=n+(MP.on?1:0);
+  MP.online=n+(MP.on?1:0);mpBalance();
   for(const [k,r] of MP.rem)if(!live.has(k)){scene.remove(r.sm.g);for(const m of r.sm.parts){const i=hitM.indexOf(m);if(i>=0)hitM.splice(i,1);}MP.rem.delete(k);if(MP.on)feed(esc(r.n)+' left the match');}
   if(G.state==='menu')mpMenuInfo();
  },err=>{ROOMST='off';ROOMWHY=String(err&&err.code||'error');if(G.state==='menu')renderMenu();});
@@ -869,9 +869,15 @@ function mpSpawn(){
  for(let k=0;k<10;k++){const s=segsT[Math.random()*segsT.length|0],t=rnd(.1,.9),x=s.ax+s.dx*t,z=s.az+s.dz*t;let nd=999;for(const r of MP.rem.values())if(r.tm!==MP.team&&r.al)nd=Math.min(nd,Math.hypot(r.tgt.x-x,r.tgt.z-z));if(nd>bd){bd=nd;best=[x,z];}}
  P.p.set(best[0],th(best[0],best[1]),best[1]);P.v.set(0,0,0);P.yaw=MP.team==='A'?0:Math.PI;P.pitch=0;P.hp=100;P.lastHit=9;P.climb=null;P.cy=null;P.crouch=false;
  for(const w of WS){w.cur=w.mag;w.reserve=w.res*G.eq.am;}G.frag=G.eq.frag;G.smoke=G.eq.smoke;G.at=G.eq.at||0;G.sat=G.eq.sat||0;reloading=0;cd=0;MP.dead=0;vmFor(W()).g.visible=true;}
+function mpRetag(){for(const r of MP.rem.values()){if(r.tag)r.tag.visible=r.tm===MP.team;else if(r.tm===MP.team){r.tag=mkTag(r.n);r.sm.g.add(r.tag);}}}
+function mpBalance(){if(!MP.on||(LO.t||'auto')!=='auto'||!ROOM)return;const now=performance.now();if(now-(MP.t0||0)<2500||now-(MP.balT||0)<8000)return;
+ const ps=ROOM.peers().filter(pr=>!pr.sameTab&&pr.presence&&pr.presence.mp===1);let mine=1,oth=0;const cands=[MP.peer];
+ for(const pr of ps){if(pr.presence.tm===MP.team){mine++;if(pr.presence.au)cands.push(pr.peer);}else oth++;}
+ if(mine-oth<2)return;cands.sort();if(cands[cands.length-1]!==MP.peer)return;
+ MP.balT=now;MP.team=MP.team==='A'?'X':'A';mpRetag();mpSpawn();$('obj').innerHTML='<b>Team Deathmatch</b>'+TEAMN[MP.team]+(MP.team==='A'?' · south trench':' · north trench');banner('Teams balanced','You moved to the '+TEAMN[MP.team],3);mpPublish();}
 function mpStart(){
  MP.on=true;G.mode='mp';G.inter=Infinity;MP.k=MP.d=0;MP.evs=[];MP.dead=0;MP.att=null;
- const want=LO.t||'auto';if(want==='A'||want==='X')MP.team=want;else{let a=0,x=0;for(const r of MP.rem.values())r.tm==='A'?a++:x++;MP.team=a<=x?'A':'X';}
+ const want=LO.t||'auto';if(want==='A'||want==='X')MP.team=want;else{let a=0,x=0;for(const pr of ROOM.peers())if(!pr.sameTab&&pr.presence&&pr.presence.mp===1)(pr.presence.tm==='A'?a++:x++);MP.team=a<x?'A':x<a?'X':(Math.random()<.5?'A':'X');}MP.t0=performance.now();MP.balT=0;
  for(const r of MP.rem.values()){if(r.tag)r.tag.visible=r.tm===MP.team;else if(r.tm===MP.team){r.tag=mkTag(r.n);r.sm.g.add(r.tag);}}
  for(const r of MP.rem.values())for(const m of r.sm.parts)if(!hitM.includes(m))hitM.push(m);
  mpSpawn();for(const pr of ROOM.peers())if(!pr.sameTab&&pr.presence&&pr.presence.mp===1)mpPeer(pr.peer,pr.presence);
@@ -885,7 +891,7 @@ function mpDie(){if(MP.dead)return;const a=MP.att||{by:MP.peer,w:'',hd:false};MP
  banner(a.by&&a.by!==MP.peer?'Killed by '+mpName(a.by):'You died',(a.w?a.w+' · ':'')+'Respawning…',4);
  if(a.by!==MP.peer)feed(`${esc(mpName(a.by))} <span class="w">[${esc(a.w)}]</span> ${esc(MP.name)}${a.hd?' <span class="h">headshot</span>':''}`);MP.att=null;}
 function mpPublish(){if(!ROOM)return;
- ROOM.presence({mp:1,n:MP.name,tm:MP.team,p:[r2(P.p.x),r2(P.p.y),r2(P.p.z)],yw:r2(P.yaw),pt:r2(P.pitch),cr:P.crouch?1:0,hp:Math.max(0,Math.round(P.hp)),al:MP.dead?0:1,k:MP.k,d:MP.d,
+ ROOM.presence({mp:1,au:(LO.t||'auto')==='auto'?1:0,n:MP.name,tm:MP.team,p:[r2(P.p.x),r2(P.p.y),r2(P.p.z)],yw:r2(P.yaw),pt:r2(P.pitch),cr:P.crouch?1:0,hp:Math.max(0,Math.round(P.hp)),al:MP.dead?0:1,k:MP.k,d:MP.d,
   sh:{c:MP.shc,e:MP.she},ev:MP.evs,ch:MP.chat}).catch(()=>{});}
 function updRemote(dt){
  for(const r of MP.rem.values()){const g=r.sm.g;r.seen-=dt;
