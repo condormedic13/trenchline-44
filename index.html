@@ -66,12 +66,30 @@ a{color:var(--acc)}
 #scope i{position:absolute;left:50%;top:50%;width:3px;height:33vmin;margin-left:-1px;background:#000}
 #stance{position:absolute;left:18px;bottom:22px;font-size:13px;opacity:.85}
 #hpw{position:absolute;left:18px;bottom:46px;width:240px}
+#tc,#tcb,#tck{display:none}#rot{display:none;z-index:30;background:rgba(18,17,13,.96);place-items:center}
+body.touch.playing #tc{display:block;position:fixed;inset:0;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
+body.touch #hud{z-index:6;pointer-events:none}
+#tcb,#tck{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#tcb{width:120px;height:120px;border:2px solid rgba(239,230,210,.35);background:rgba(0,0,0,.18)}
+#tck{width:54px;height:54px;background:rgba(239,230,210,.45)}
+.tb{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid rgba(239,230,210,.45);background:rgba(20,18,14,.45);color:#efe6d2;font:600 12px Oswald,sans-serif;letter-spacing:.03em;padding:0;touch-action:none}
+.tb.on{background:rgba(232,163,61,.55);border-color:#e8a33d}
+.tb.fire{width:80px;height:80px;font-size:15px;background:rgba(160,40,30,.45);border-color:rgba(255,120,100,.6)}
+.tb.sm{width:auto;height:34px;border-radius:17px;padding:0 14px}
+.tb.mpo{display:none}body.mp .tb.mpo{display:block}
+body.touch #ammo{right:auto;left:50%;transform:translateX(-50%);bottom:8px;text-align:center}
+body.touch #ammo .n{font-size:30px}body.touch #ammo .n small{font-size:16px}
+body.touch #sw{display:none}body.touch #hpw{width:180px;bottom:40px}
+body.touch #map{transform:scale(.7);transform-origin:0 0}
+body.touch #feed{right:auto;left:18px;top:136px;text-align:left;font-size:12px}
+@media(max-height:500px){body.touch #comp{display:none}body.touch #score{top:8px}}
+.touchkeys{display:none}body.touch .keys{display:none}body.touch .touchkeys{display:grid}
 #hpw .hl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 #hpw .hl b{font-size:26px;font-weight:700;letter-spacing:0}
 #hpw .hb{height:10px;margin-top:3px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
 #hpw .hb i{display:block;height:100%;width:100%;background:#7fb069;transition:width .15s}
 #hpw.mid .hb i{background:#e8a33d}#hpw.low .hb i{background:#c8402f}#hpw.low .hl b{color:#ff6a55}
-.ov{position:fixed;inset:0;display:none;overflow:auto}
+.ov{position:fixed;inset:0;display:none;overflow:auto;z-index:10}
 #menu{display:block;background:linear-gradient(90deg,rgba(18,17,13,.93) 0,rgba(18,17,13,.8) 46%,rgba(18,17,13,.3) 100%)}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -97,7 +115,7 @@ h1 span{color:var(--acc)}
 .go:hover{background:#f2b75a}
 .sens{display:flex;gap:12px;align-items:center;font-size:14px;margin-top:14px}
 .sens input{flex:1;accent-color:var(--acc);height:28px}
-.mob{display:none;color:#ffb3a8;font-size:14px;margin-top:10px}
+.mob{display:none;color:#e8a33d;font-size:14px;margin-top:10px}
 @media(pointer:coarse){.mob{display:block}}
 #sb{display:none;position:absolute;left:50%;top:90px;transform:translateX(-50%);width:420px;background:rgba(20,19,15,.88);border:1px solid rgba(239,230,210,.2);padding:14px 18px;font-size:15px}
 #sb h3{margin:8px 0 4px;color:var(--acc);font-size:15px;font-weight:600}#sb div{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid rgba(239,230,210,.08)}
@@ -146,6 +164,7 @@ h1 span{color:var(--acc)}
       <h1>Trenchline <span>'44</span></h1>
       <div class="sub">Western Front · Autumn 1944</div>
       <p class="brief">The advance has stalled in the mud. Your company holds a zig-zag trench line, and across eighty metres of cratered no man's land the enemy is massing for an assault. Stand on the fire step to shoot, duck below the parapet to live, and do not let them take the trench.</p>
+      <div class="keys touchkeys"><b>Left thumb</b><span>Drag anywhere on the left side to move · push all the way forward to sprint</span><b>Right thumb</b><span>Drag to look around · Fire button also turns while held</span><b>Buttons</b><span>Aim, Reload, Jump (climbs out at a trench wall), Crouch, Swap weapon, Frag, Smoke/AT grenade, Resupply at the crate</span></div>
       <div class="keys">
         <b>Mouse</b><span>Aim · Left click fire · Right click aim down sights</span>
         <b>Shift</b><span>Hold to aim down sights / use the scope (breath is held for 3 s)</span>
@@ -158,7 +177,7 @@ h1 span{color:var(--acc)}
         <b>F</b><span>Resupply at the ammo crate in the trench</span>
       </div>
       <div class="best" id="best"></div>
-      <div class="mob">This game needs a keyboard and mouse.</div>
+      <div class="mob">On a phone? Touch controls switch on automatically. Play with your phone sideways.</div>
       <div class="cred">Weapon models, CC BY 4.0: <a href="https://sketchfab.com/3d-models/sten-mk2-submachine-gun-6544ed03279748d3abe800c3f582460f" target="_blank" rel="noopener">Sten MK2</a> by Blockster_9 · <a href="https://sketchfab.com/3d-models/mp-48-ww2-35a5b6148a8e4dc499502505944ed77b" target="_blank" rel="noopener">MP-48 WW2</a> by Charlie Tinley · <a href="https://sketchfab.com/3d-models/ww2-german-gewehr-43-3a5fb9185b47408ba2bd6540e5771aec" target="_blank" rel="noopener">WW2 German Gewehr 43</a> by Itsrushe. <a href="https://sketchfab.com/3d-models/shotgun-bec49e6f99e347cbb60e6390b2c4202c" target="_blank" rel="noopener">Shotgun</a> by Jonathan Steylaerts, CC BY-NC 4.0. Rocket launcher: <a href="https://sketchfab.com/3d-models/rpg-7-da0deb112e734dd5b00cbb69cfb5f271" target="_blank" rel="noopener">RPG-7</a> by Willy Decarpentrie, CC BY 4.0. Pistol: <a href="https://sketchfab.com/3d-models/pist-bhp-3bc60afd6ead41cea8d9e961e5746f2d" target="_blank" rel="noopener">Pist_BHP</a> by davidthe19th, CC BY 4.0. Revolver: <a href="https://sketchfab.com/3d-models/38-special-revolver-3246c31648204534a2c6d671fe38452e" target="_blank" rel="noopener">.38 Special Revolver</a> by David Boese, CC BY-NC 4.0. Tank model: <a href="https://sketchfab.com/3d-models/simple-tank-db0f1bde8e1648d2963f16b372d069ed" target="_blank" rel="noopener">simple tank</a> by Haider Al_Asady, CC BY 4.0. Textures resized for the web.</div>
     </div>
     <div class="lo">
@@ -178,6 +197,20 @@ h1 span{color:var(--acc)}
   </div>
 </div>
 
+<div id="tc"><div id="tcb"></div><div id="tck"></div>
+ <button data-a="pause" class="tb sm" style="left:50%;top:52px;transform:translateX(-50%)">❚❚</button>
+ <button data-a="scores" class="tb sm mpo" style="left:50%;top:96px;transform:translateX(-50%)">Scores</button>
+ <button data-a="fire" class="tb fire" style="right:22px;bottom:52px">Fire</button>
+ <button data-a="aim" class="tb" style="right:112px;bottom:16px">Aim</button>
+ <button data-a="jump" class="tb" style="right:30px;bottom:142px">Jump</button>
+ <button data-a="crouch" class="tb" style="right:174px;bottom:16px">Crouch</button>
+ <button data-a="reload" class="tb" style="right:112px;bottom:80px">Reload</button>
+ <button data-a="swap" class="tb" style="right:96px;bottom:146px">Swap</button>
+ <button data-a="frag" class="tb" style="right:30px;bottom:204px">Frag</button>
+ <button data-a="alt" id="tbalt" class="tb" style="right:96px;bottom:210px">Smoke/AT</button>
+ <button data-a="use" id="tbuse" class="tb sm" style="right:174px;bottom:84px">Resupply</button>
+</div>
+<div id="rot" class="ov"><div class="card"><h2>Turn your phone sideways</h2><p>Trenchline '44 plays in landscape.</p></div></div>
 <div id="pause" class="ov"><div class="card"><h2>Paused</h2><p>Click resume to lock the mouse again.</p><button class="go" id="res">Resume</button><button class="ghost" id="quit">Change loadout</button></div></div>
 <div id="over" class="ov"><div class="card"><h2>Killed in action</h2><div class="row"><span><b id="ow">0</b>Waves</span><span><b id="ok">0</b>Kills</span><span><b id="os">0</b>Score</span></div><p id="ob" style="color:#cfc4ab;font-size:14px"></p><button class="go" id="again">Redeploy</button><button class="ghost" id="relo">Change loadout</button></div></div>
 
@@ -194,7 +227,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 /* ---------- renderer ---------- */
 const cv=$('c');
 const ren=new R.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const LOWGFX=matchMedia('(pointer:coarse)').matches;ren.setPixelRatio(Math.min(devicePixelRatio||1,LOWGFX?1.1:1.5));
 ren.shadowMap.enabled=true;ren.shadowMap.type=R.PCFSoftShadowMap;
 ren.outputEncoding=R.sRGBEncoding;ren.toneMapping=R.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;
 ren.autoClear=false;
@@ -217,7 +250,7 @@ vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=proje
 fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 hor=vec3(.557,.529,.482);vec3 top=vec3(.30,.31,.33);vec3 c=mix(hor,top,smoothstep(.02,.6,h));vec3 sd=normalize(vec3(-.5,.12,-.8));float s=max(dot(p,sd),0.);c+=vec3(1.,.8,.55)*pow(s,10.)*.22;gl_FragColor=vec4(c,1.);}'}));
 scene.add(sky);
 scene.add(new R.HemisphereLight(0xd8d2c8,0x3f382c,.85));
-const sun=new R.DirectionalLight(0xe8d2b0,1.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new R.DirectionalLight(0xe8d2b0,1.05);sun.castShadow=true;sun.shadow.mapSize.set(LOWGFX?1024:2048,LOWGFX?1024:2048);
 Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:260});
 sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
 const SUNOFF=new V(-50,55,-80);
@@ -889,11 +922,11 @@ function die(){if(MP.on){mpDie();return;}G.state='dead';ads=false;trig=false;doc
  $('ow').textContent=Math.max(0,G.wave-1);$('ok').textContent=G.kills;$('os').textContent=G.score;$('ob').textContent='Best score: '+G.best;
  setTimeout(()=>{$('over').style.display='grid';$('hud').style.display='none';},900);}
 function lock(){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true;});}catch(e){noLock=true;}}
-function deploy(){audio();$('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';reset();G.state='play';if(LO.m==='mp'&&ROOM&&ROOMST==='on'){MP.name=cleanName(LO.nick)||'Soldier';mpStart();}else{G.mode='solo';for(let k=0;k<5;k++)spawnAlly();}lock();}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked&&G.state==='play'){G.state='pause';$('pause').style.display='grid';trig=false;}});
+function deploy(){audio();$('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';reset();G.state='play';if(LO.m==='mp'&&ROOM&&ROOMST==='on'){MP.name=cleanName(LO.nick)||'Soldier';mpStart();}else{G.mode='solo';for(let k=0;k<5;k++)spawnAlly();}lock();window.tcOri&&tcOri();}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked&&G.state==='play'&&!TOUCH){G.state='pause';$('pause').style.display='grid';trig=false;}});
 document.addEventListener('pointerlockerror',()=>{noLock=true;});
 $('go').onclick=deploy;$('again').onclick=deploy;
-$('res').onclick=()=>{$('pause').style.display='none';G.state='play';audio();lock();};
+$('res').onclick=()=>{$('pause').style.display='none';G.state='play';audio();lock();window.tcOri&&tcOri();};
 const toMenu=()=>{if(MP.on)mpStop();$('pause').style.display='none';$('over').style.display='none';$('hud').style.display='none';$('menu').style.display='block';G.state='menu';for(const v of Object.values(vmCache))v.g.visible=false;renderMenu();};
 $('quit').onclick=toMenu;$('relo').onclick=toMenu;
 
@@ -913,6 +946,40 @@ document.querySelector('.lo').addEventListener('click',ev=>{const b=ev.target.cl
 $('nick').oninput=e=>{LO.nick=cleanName(e.target.value);store.set('t44-lo',LO);};
 $('sens').oninput=e=>{sens=+e.target.value;store.set('t44-sens',sens);};
 renderMenu();
+
+const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
+/* ---------- touch controls (phones & tablets) ---------- */
+const TC={on:false,x:0,y:0,stick:null,look:new Map()};
+if(TOUCH){document.body.classList.add('touch');noLock=true;
+ const tc=$('tc'),base=$('tcb'),knob=$('tck');
+ const key=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
+ const tap=code=>{key(code,true);setTimeout(()=>key(code,false),140);};
+ const act={reload:()=>tap('KeyR'),jump:()=>tap('Space'),crouch:()=>tap('KeyC'),frag:()=>tap('KeyG'),alt:()=>tap('KeyQ'),swap:()=>switchTo((cur+1)%2),use:()=>tap('KeyF'),
+  aim:b=>{ads=!ads;b.classList.toggle('on',ads);},pause:()=>{if(G.state==='play'){G.state='pause';trig=false;$('pause').style.display='grid';}}};
+ const stickR=55;
+ tc.addEventListener('touchstart',e=>{if(G.state!=='play')return;e.preventDefault();
+  for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('[data-a]');
+   if(b){const a=b.dataset.a;if(a==='fire'){trig=true;pressed=true;b.classList.add('on');TC.look.set(t.identifier,{x:t.clientX,y:t.clientY,fire:b});}
+    else if(a==='scores'){K.Tab=true;b._t=t.identifier;}else act[a]&&act[a](b);continue;}
+   if(t.clientX<innerWidth*.42&&!TC.stick){TC.stick={id:t.identifier,x:t.clientX,y:t.clientY};base.style.display=knob.style.display='block';base.style.left=t.clientX+'px';base.style.top=t.clientY+'px';knob.style.left=t.clientX+'px';knob.style.top=t.clientY+'px';}
+   else TC.look.set(t.identifier,{x:t.clientX,y:t.clientY});}},{passive:false});
+ tc.addEventListener('touchmove',e=>{e.preventDefault();if(G.state!=='play')return;
+  for(const t of e.changedTouches){
+   if(TC.stick&&t.identifier===TC.stick.id){let dx=t.clientX-TC.stick.x,dy=t.clientY-TC.stick.y;const d=Math.hypot(dx,dy);if(d>stickR){dx*=stickR/d;dy*=stickR/d;}
+    TC.x=dx/stickR;TC.y=-dy/stickR;knob.style.left=TC.stick.x+dx+'px';knob.style.top=TC.stick.y+dy+'px';continue;}
+   const l=TC.look.get(t.identifier);if(l){const mx=t.clientX-l.x,my=t.clientY-l.y;l.x=t.clientX;l.y=t.clientY;
+    const s=.0052*sens*(adsT>.5?(W().scope?.3:.65):1);P.yaw-=mx*s;P.pitch=clamp(P.pitch-my*s,-1.5,1.5);swayX-=mx*.0004;swayY+=my*.0004;}}},{passive:false});
+ const end=e=>{for(const t of e.changedTouches){
+   if(TC.stick&&t.identifier===TC.stick.id){TC.stick=null;TC.x=TC.y=0;base.style.display=knob.style.display='none';}
+   const l=TC.look.get(t.identifier);if(l){if(l.fire){trig=false;l.fire.classList.remove('on');}TC.look.delete(t.identifier);}
+   const sc=tc.querySelector('[data-a="scores"]');if(sc&&sc._t===t.identifier){K.Tab=false;sc._t=null;}}};
+ tc.addEventListener('touchend',end);tc.addEventListener('touchcancel',end);
+ // phones: go full screen in landscape when the game starts
+ const fs=()=>{const d=document.documentElement;try{const r=(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}};
+ for(const id of ['go','again','res'])$(id).addEventListener('click',fs);
+ const ori=()=>{document.body.classList.toggle('mp',!!MP.on);document.body.classList.toggle('playing',G.state==='play');if(G.state==='play'&&G.eq){$('tbuse').style.display=G.supT<=0&&P.p.distanceTo(SUP)<2.6?'block':'none';$('tbalt').textContent=G.eq.at?'AT':'Smoke';$('tbalt').style.display=(G.eq.at?G.at:G.smoke)>0?'block':'none';}$('rot').style.display=innerHeight>innerWidth&&G.state==='play'?'grid':'none';};addEventListener('resize',ori);setInterval(ori,400);window.tcOri=ori;
+ $('pause').querySelector('p').textContent='Tap resume to carry on.';
+}
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{if(G.state!=='play')return;K[e.code]=true;
@@ -936,10 +1003,10 @@ function update(dt){
  if(MP.on){updRemote(dt);if(MP.dead>0){MP.dead-=dt;cam.position.y+=(P.p.y+.5-cam.position.y)*Math.min(1,dt*3);cam.rotation.z=Math.min(.5,cam.rotation.z+dt*.4);updNades(dt);mpPublish();hud(dt);$('blood').style.opacity=.7;if(MP.dead<=0)mpSpawn();return;}}
  const w=W();
  const fw=new V(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new V(Math.cos(P.yaw),0,-Math.sin(P.yaw));
- const iz=(K.KeyW?1:0)-(K.KeyS?1:0),ix=(K.KeyD?1:0)-(K.KeyA?1:0);
- const want=fw.clone().multiplyScalar(iz).add(rt.clone().multiplyScalar(ix));if(want.lengthSq()>0)want.normalize();
+ const iz=clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TC.y,-1,1),ix=clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TC.x,-1,1);
+ const want=fw.clone().multiplyScalar(iz).add(rt.clone().multiplyScalar(ix));if(want.lengthSq()>1)want.normalize();
  const scoped=w.scope&&adsT>.85;
- const aimKey=ads||K.ShiftLeft||K.ShiftRight;const sprint=(K.AltLeft||K.AltRight||K.KeyV)&&iz>0&&!aimKey&&!trig;if(sprint&&P.crouch)P.crouch=false;
+ const aimKey=ads||K.ShiftLeft||K.ShiftRight;const sprint=(K.AltLeft||K.AltRight||K.KeyV||TC.y>.92)&&iz>0&&!aimKey&&!trig;if(sprint&&P.crouch)P.crouch=false;
  let sp=(sprint?7:P.crouch?2.4:4.5)*w.mob*(1-adsT*.42);if(inWire(P.p.x,P.p.z))sp*=.35;
  if(P.climb){const c=P.climb;c.t+=dt/.5;const k=Math.min(1,c.t);P.p.y=c.y0+(c.y1-c.y0)*Math.sin(k*Math.PI/2);if(k>=.6){P.p.x+=c.dx*dt*2.4;P.p.z+=c.dz*dt*2.4;}P.v.set(0,0,0);if(k>=1)P.climb=null;}
  else{
@@ -1007,7 +1074,7 @@ function hud(dt){
  let hint='';
  if(nearSup)hint=G.supT>0?`Resupply ready in ${Math.ceil(G.supT)}s`:'Press F to resupply';
  else if(w.cur===0&&w.reserve===0&&WS[1-cur].cur+WS[1-cur].reserve>0)hint='Out of ammo · press 2 for your sidearm';
- else if(intr&&!P.climb&&K.KeyW){const ha=th(P.p.x-Math.sin(P.yaw)*.75,P.p.z-Math.cos(P.yaw)*.75);if(ha>P.p.y+.7&&ha<P.p.y+2.7&&Math.hypot(P.v.x,P.v.z)<1.5)hint='Press Space to climb out';}
+ else if(intr&&!P.climb&&(K.KeyW||TC.y>.3)){const ha=th(P.p.x-Math.sin(P.yaw)*.75,P.p.z-Math.cos(P.yaw)*.75);if(ha>P.p.y+.7&&ha<P.p.y+2.7&&Math.hypot(P.v.x,P.v.z)<1.5)hint=TOUCH?'Tap Jump to climb out':'Press Space to climb out';}
  h.style.display=hint?'block':'none';h.textContent=hint;
  if(banT>0){banT-=dt;if(banT<=0)$('banner').style.opacity=0;}
  const c=Math.cos(P.yaw),s=Math.sin(P.yaw);
