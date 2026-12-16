@@ -187,7 +187,7 @@ h1 span{color:var(--acc)}
       </div>
       <div class="best" id="best"></div>
       <div class="mob">On a phone? Touch controls switch on automatically. Play with your phone sideways.</div>
-      <div class="cred">Weapon models, CC BY 4.0: <a href="https://sketchfab.com/3d-models/sten-mk2-submachine-gun-6544ed03279748d3abe800c3f582460f" target="_blank" rel="noopener">Sten MK2</a> by Blockster_9 · <a href="https://sketchfab.com/3d-models/mp-48-ww2-35a5b6148a8e4dc499502505944ed77b" target="_blank" rel="noopener">MP-48 WW2</a> by Charlie Tinley · <a href="https://sketchfab.com/3d-models/ww2-german-gewehr-43-3a5fb9185b47408ba2bd6540e5771aec" target="_blank" rel="noopener">WW2 German Gewehr 43</a> by Itsrushe. <a href="https://sketchfab.com/3d-models/shotgun-bec49e6f99e347cbb60e6390b2c4202c" target="_blank" rel="noopener">Shotgun</a> by Jonathan Steylaerts, CC BY-NC 4.0. Rocket launcher: <a href="https://sketchfab.com/3d-models/rpg-7-da0deb112e734dd5b00cbb69cfb5f271" target="_blank" rel="noopener">RPG-7</a> by Willy Decarpentrie, CC BY 4.0. Pistol: <a href="https://sketchfab.com/3d-models/pist-bhp-3bc60afd6ead41cea8d9e961e5746f2d" target="_blank" rel="noopener">Pist_BHP</a> by davidthe19th, CC BY 4.0. Revolver: <a href="https://sketchfab.com/3d-models/38-special-revolver-3246c31648204534a2c6d671fe38452e" target="_blank" rel="noopener">.38 Special Revolver</a> by David Boese, CC BY-NC 4.0. Tank model: <a href="https://sketchfab.com/3d-models/simple-tank-db0f1bde8e1648d2963f16b372d069ed" target="_blank" rel="noopener">simple tank</a> by Haider Al_Asady, CC BY 4.0. Textures resized for the web.</div>
+      <div class="cred">Weapon models, CC BY 4.0: <a href="https://sketchfab.com/3d-models/sten-mk2-submachine-gun-6544ed03279748d3abe800c3f582460f" target="_blank" rel="noopener">Sten MK2</a> by Blockster_9 · <a href="https://sketchfab.com/3d-models/mp-48-ww2-35a5b6148a8e4dc499502505944ed77b" target="_blank" rel="noopener">MP-48 WW2</a> by Charlie Tinley · <a href="https://sketchfab.com/3d-models/ww2-german-gewehr-43-3a5fb9185b47408ba2bd6540e5771aec" target="_blank" rel="noopener">WW2 German Gewehr 43</a> by Itsrushe. <a href="https://sketchfab.com/3d-models/shotgun-bec49e6f99e347cbb60e6390b2c4202c" target="_blank" rel="noopener">Shotgun</a> by Jonathan Steylaerts, CC BY-NC 4.0. Rocket launcher: <a href="https://sketchfab.com/3d-models/rpg-7-da0deb112e734dd5b00cbb69cfb5f271" target="_blank" rel="noopener">RPG-7</a> by Willy Decarpentrie, CC BY 4.0. Pistol: <a href="https://sketchfab.com/3d-models/pist-bhp-3bc60afd6ead41cea8d9e961e5746f2d" target="_blank" rel="noopener">Pist_BHP</a> by davidthe19th, CC BY 4.0. Revolver: <a href="https://sketchfab.com/3d-models/38-special-revolver-3246c31648204534a2c6d671fe38452e" target="_blank" rel="noopener">.38 Special Revolver</a> by David Boese, CC BY-NC 4.0. Enemy soldier: <a href="https://sketchfab.com/3d-models/russian-soldier-66df4b2856194d40a546afe2d1d77cfe" target="_blank" rel="noopener">Russian Soldier</a> by Bzovius, CC BY 4.0. Tank model: <a href="https://sketchfab.com/3d-models/simple-tank-db0f1bde8e1648d2963f16b372d069ed" target="_blank" rel="noopener">simple tank</a> by Haider Al_Asady, CC BY 4.0. Textures resized for the web.</div>
     </div>
     <div class="lo">
       <h3>Mode</h3>
@@ -234,6 +234,7 @@ h1 span{color:var(--acc)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 {
 const R=THREE,V=R.Vector3;
@@ -467,7 +468,7 @@ function mkGun(o){
  limb(new V(.01,-.06,rl/2+.04),new V(.15,-.22,.38),.08,M.sleeve,g);limb(lh.clone().add(new V(-.01,-.01,.03)),new V(-.17,-.22,.12),.08,M.sleeve,g);
  return{g,muz:new V(0,.024,fz-bl),hip:new V(.16,-.18,-.42),ads:new V(0,o.scope?-.072:-.05,o.scope?-.16:-.3),parts:r};}
 /* glTF weapon models */
-const MODELS={rev:{url:'models/rev.json',len:.26,cx:1,rh:[0,-.07,.75],lh:[-.03,-.09,.8],hip:[.15,-.11,-.7],ads:[0,.004,-.7]},bhp:{url:'models/bhp.json',len:.2,cx:1,rx:Math.PI/2,ry:Math.PI/2,rh:[0,-.07,.75],lh:[-.03,-.09,.8],hip:[.15,-.11,-.66],ads:[0,.004,-.66]},sten:{url:'models/sten.json',len:.78,cx:0,rh:[0,-.085,.42],lh:[-.06,-.03,.62]},mp48:{url:'models/mp48.json',len:.72,cx:1,rh:[0,-.08,.36],lh:[0,-.1,.62]},shotgun:{url:'models/shotgun.json',len:.94,cx:1,ry:Math.PI/2+.038,rz:-.037,rh:[0,-.07,.36],lh:[0,-.07,.69],pump:'Grip_Lp'},g43:{url:'models/g43.json',len:1.1,cx:1,rh:[0,-.06,.3],lh:[0,-.06,.58]},tank:{url:'models/tank.json'},rpg:{url:'models/rpg.json',len:1.0,cx:1,ry:-Math.PI/2,rh:[0,-.09,.43],lh:[0,-.1,.62],hip:[.17,-.1,-.36],ads:[.1,-.04,-.26]}};
+const MODELS={sold:{url:'models/srig.json'},rev:{url:'models/rev.json',len:.26,cx:1,rh:[0,-.07,.75],lh:[-.03,-.09,.8],hip:[.15,-.11,-.7],ads:[0,.004,-.7]},bhp:{url:'models/bhp.json',len:.2,cx:1,rx:Math.PI/2,ry:Math.PI/2,rh:[0,-.07,.75],lh:[-.03,-.09,.8],hip:[.15,-.11,-.66],ads:[0,.004,-.66]},sten:{url:'models/sten.json',len:.78,cx:0,rh:[0,-.085,.42],lh:[-.06,-.03,.62]},mp48:{url:'models/mp48.json',len:.72,cx:1,rh:[0,-.08,.36],lh:[0,-.1,.62]},shotgun:{url:'models/shotgun.json',len:.94,cx:1,ry:Math.PI/2+.038,rz:-.037,rh:[0,-.07,.36],lh:[0,-.07,.69],pump:'Grip_Lp'},g43:{url:'models/g43.json',len:1.1,cx:1,rh:[0,-.06,.3],lh:[0,-.06,.58]},tank:{url:'models/tank.json'},rpg:{url:'models/rpg.json',len:1.0,cx:1,ry:-Math.PI/2,rh:[0,-.09,.43],lh:[0,-.1,.62],hip:[.17,-.1,-.36],ads:[.1,-.04,-.26]}};
 const loaded={},prog={};
 function modelGun(id){
  const cfg=MODELS[id],src=loaded[id];if(!src)return null;
@@ -532,7 +533,18 @@ function mkSoldier(S=M){
  const arm=new R.Group();arm.position.set(0,1.45,0);up.add(arm);
  add(B(.13,.13,.42),S.uni,.27,-.08,.16,arm,'body').rotation.y=-.35;add(B(.13,.13,.46),S.uni,-.2,-.1,.24,arm,'body').rotation.y=.45;
  add(B(.06,.09,1.05),M.gW,.1,-.06,.48,arm);add(B(.03,.03,.25),M.gM,.1,-.03,1.05,arm);
+ if(S===M&&loaded.sold){g.traverse(o=>{if(o.isMesh)o.visible=false;});const v=soldVis();up.add(v);if(v.userData.legs)return{g,legs:v.userData.legs,shins:v.userData.shins,arm,up,parts};}
  return{g,legs,arm,up,parts};}
+const KNEE=1;
+function legPose(o,sw,cr){const L=o.legs;L[0].rotation.x=(L[0].userData.r0||0)+sw-cr*1.1;L[1].rotation.x=(L[1].userData.r0||0)-sw-cr*.2;if(o.shins){const S=o.shins;S[0].rotation.x=(S[0].userData.r0||0)+KNEE*(Math.max(0,-sw)*1.3+cr*1.9);S[1].rotation.x=(S[1].userData.r0||0)+KNEE*(Math.max(0,sw)*1.3+cr*.4);}}
+let soldMats=null,soldOff=null;
+function soldVis(){const o=R.SkeletonUtils?R.SkeletonUtils.clone(loaded.sold):loaded.sold.clone(true);
+ if(!soldMats){soldMats=new Map();loaded.sold.traverse(n=>{if(n.isMesh){const m=n.material.clone();m.color.multiplyScalar(.85);m.metalness=Math.min(m.metalness,.2);m.roughness=Math.max(m.roughness,.7);m.side=R.FrontSide;soldMats.set(n.material.uuid,m);}});
+  loaded.sold.updateMatrixWorld(true);const bb=new R.Box3().setFromObject(loaded.sold),c=bb.getCenter(new V());soldOff=new V(-c.x,-bb.min.y,-c.z);}
+ o.traverse(n=>{if(n.isMesh){n.material=soldMats.get(n.material.uuid)||n.material;n.castShadow=true;n.frustumCulled=false;}});
+ o.position.copy(soldOff);
+ const bn=k=>o.getObjectByName(k);if(bn('thighL')&&bn('thighR')){o.userData.legs=[bn('thighL'),bn('thighR')];o.userData.shins=[bn('shinL'),bn('shinR')];for(const n of [...o.userData.legs,...o.userData.shins])n.userData.r0=n.rotation.x;}
+ return o;}
 const enemySegs=segs.filter(s=>s.kind==='enemy'),enemyComm=segs.filter(s=>s.kind==='comm'&&s.az<-60);
 function spawnEnemy(){
  const s=Math.random()<.75?enemySegs[Math.random()*enemySegs.length|0]:enemyComm[Math.random()*enemyComm.length|0];const t=Math.random();
@@ -661,7 +673,7 @@ function updEnemies(dt){
   const gy=groundAt(e.p.x,e.p.z,e.p.y+3);e.p.y+=(gy-e.p.y)*Math.min(1,dt*(gy>e.p.y?6:14));
   e.stT+=dt;if(e.stT>1.4){if(e.moving&&e.detT<=0&&e.p.distanceTo(e.lp)<.6){const s=Math.random()<.5?-1:1;e.det.set(e.p.x+s*rnd(5,9),0,e.p.z+rnd(-2,2));e.detT=rnd(1.5,2.5);}e.stT=0;e.lp.copy(e.p);}
   const ty=e.los?Math.atan2(dx,dz):(e.moving?Math.atan2(mx,mz):e.yaw);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*7);e.g.rotation.y=e.yaw;
-  const sw=e.moving?Math.sin(e.ph)*.6:0;e.legs[0].rotation.x=sw-e.crouch*1.1;e.legs[1].rotation.x=-sw-e.crouch*.2;e.up.position.y=-e.crouch*.45;
+  const sw=e.moving?Math.sin(e.ph)*.6:0;legPose(e,sw,e.crouch);e.up.position.y=-e.crouch*.45;
   e.arm.rotation.x=e.los?-Math.atan2(P.p.y+1.3-(e.p.y+1.45),dist)*.8:.25;
   if((e.los||e.ta)&&dist<(e.role==='rifle'?140:70)+(e.ta?40:0)){e.fireT-=dt*(e.mode==='hold'||e.role==='rifle'?1:.45);if(e.fireT<=0){e.fireT=rnd(1.2,2.6)/(1+G.wave*.05);if(e.ta)eFireAlly(e,e.ta);else eFire(e,dist);}}
   if(!e.los&&dist<32&&dist>7){e.nadeT-=dt;if(e.nadeT<=0){e.nadeT=rnd(14,26);const s=new V(e.p.x,e.p.y+1.8,e.p.z),tg=new V(P.p.x+rnd(-2.5,2.5),P.p.y,P.p.z+rnd(-2.5,2.5)),Tt=1.4;throwNade('frag',s,new V((tg.x-s.x)/Tt,(tg.y-s.y+.5*20*Tt*Tt)/Tt,(tg.z-s.z)/Tt),'e');}}}}
@@ -865,7 +877,7 @@ function updRemote(dt){
   const op=g.position.clone();if(g.position.distanceTo(r.tgt)>6)g.position.copy(r.tgt);else g.position.lerp(r.tgt,Math.min(1,dt*12));
   const sp=Math.hypot(g.position.x-op.x,g.position.z-op.z)/Math.max(dt,1e-3);
   let df=r.yw+Math.PI-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*Math.min(1,dt*14);
-  r.ph+=dt*sp*2.6;const sw=sp>.5?Math.sin(r.ph)*.6:0;r.sm.legs[0].rotation.x=sw-r.cr*1.1;r.sm.legs[1].rotation.x=-sw-r.cr*.2;r.sm.up.position.y=-r.cr*.45;r.sm.arm.rotation.x=-r.pt*.8;}}
+  r.ph+=dt*sp*2.6;const sw=sp>.5?Math.sin(r.ph)*.6:0;legPose(r.sm,sw,r.cr);r.sm.up.position.y=-r.cr*.45;r.sm.arm.rotation.x=-r.pt*.8;}}
 function mpHud(){
  let a=MP.team==='A'?MP.k:0,x=MP.team==='X'?MP.k:0;for(const r of MP.rem.values())r.tm==='A'?a+=r.k:x+=r.k;
  $('sc').textContent=G.score;$('wv').textContent=`Allies ${a} · Axis ${x}`;$('kl').textContent=MP.k;
@@ -906,7 +918,7 @@ function updAllies(dt){
   a.crouch+=((a.duck>0||!a.tgt&&!moving?1:0)-a.crouch)*Math.min(1,dt*5);
   let ty=a.yaw;if(a.tgt)ty=Math.atan2(a.tgt.p.x-a.p.x,a.tgt.p.z-a.p.z);else if(moving)ty=Math.atan2(mx,mz);else ty=Math.PI;
   let df=ty-a.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));a.yaw+=df*Math.min(1,dt*6);a.g.rotation.y=a.yaw;
-  const sw=moving?Math.sin(a.ph)*.6:0;a.legs[0].rotation.x=sw-a.crouch*1.1;a.legs[1].rotation.x=-sw-a.crouch*.2;a.up.position.y=-a.crouch*.45;
+  const sw=moving?Math.sin(a.ph)*.6:0;legPose(a,sw,a.crouch);a.up.position.y=-a.crouch*.45;
   if(a.tgt){const e=a.tgt,d=Math.hypot(e.p.x-a.p.x,e.p.z-a.p.z);a.arm.rotation.x=-Math.atan2(e.p.y+1.2-(a.p.y+1.45),d)*.8;
    a.fireT-=dt*(a.duck>0?.3:1);if(a.fireT<=0&&Math.abs(df)<.2){a.fireT=rnd(1.4,2.6);const mz=a.g.localToWorld(new V(.1,1.42-a.crouch*.45,1.15));emit(mz,{tex:ftex,size:.5,life:.06,add:1});SND.enemy(mz.distanceTo(eyePos())*1.3);
     const tg=new V(e.p.x,e.p.y+1.3-e.crouch*.5,e.p.z);if(Math.random()<clamp(.55-d*.005,.15,.55)*(e.crouch>.5?.7:1)){tracer(mz,tg);impact(tg,true);e.hp-=rnd(40,70);if(e.hp<=0)kill(e,'ally',a.name);}else{tg.add(new V(rnd(-1.5,1.5),rnd(-.5,1.2),rnd(-1.5,1.5)));tracer(mz,tg);}}}
@@ -997,7 +1009,7 @@ function spawnMG(){const segs=enemySegs.filter(s=>s.kind==='enemy');if(!segs.len
 function mgThink(e,dt,dx,dz,dist){
  const gy=groundAt(e.p.x,e.p.z,e.p.y+3);e.p.y+=(gy-e.p.y)*Math.min(1,dt*10);
  e.sweep+=dt*.6;const ty=e.los?Math.atan2(dx,dz):Math.PI*0+Math.sin(e.sweep)*.6;let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*3);e.g.rotation.y=e.yaw;
- e.arm.rotation.x=-.2;e.legs[0].rotation.x=e.legs[1].rotation.x=0;
+ e.arm.rotation.x=-.2;legPose(e,0,0);
  const tgtA=!e.los&&e.ta&&!e.ta.dead;
  if((e.los&&dist<170)||tgtA){if(e.burst>0){e.bT-=dt;if(e.bT<=0){e.bT=.1;e.burst--;if(tgtA)eFireAlly(e,e.ta);else eFire(e,dist*1.35+8);}}
   else{e.fireT-=dt;if(e.fireT<=0){e.burst=6+(Math.random()*5|0);e.fireT=rnd(2.2,3.4);}}}}
@@ -1042,7 +1054,7 @@ function spawnSniper(){const x=rnd(-70,70),z=rnd(-76,-64);const sm=mkSoldier();s
 function snpThink(e,dt,dx,dz,dist){
  const gy=groundAt(e.p.x,e.p.z,e.p.y+3);e.p.y+=(gy-e.p.y)*Math.min(1,dt*10);
  const ty=Math.atan2(dx,dz);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*2);e.g.rotation.y=e.yaw;
- e.legs[0].rotation.x=-e.crouch*1.1;e.legs[1].rotation.x=-e.crouch*.2;e.up.position.y=-e.crouch*.45;e.arm.rotation.x=-.15;e.gl.position.y=1.45-e.crouch*.45;
+ legPose(e,0,e.crouch);e.up.position.y=-e.crouch*.45;e.arm.rotation.x=-.15;e.gl.position.y=1.45-e.crouch*.45;
  if(e.los&&dist<240&&!(MP.on)){e.aim+=dt;e.gl.visible=e.aim>0&&Math.sin(e.aim*9)>-.2;
   if(e.aim>2.7){e.aim=-rnd(2.5,4.5);e.gl.visible=false;e.seen=3;SND.enemy(dist*.6);const mz=e.g.localToWorld(new V(.1,1.42-e.crouch*.45,1.15));emit(mz,{tex:ftex,size:.6,life:.07,add:1});
    const ch=.6*(P.crouch?.55:1)*(Math.hypot(P.v.x,P.v.z)>4?.5:1),tgt=eyePos();if(Math.random()<ch){tracer(mz,tgt);hurt(58,e.p);}else{tgt.add(new V(rnd(-.8,.8),rnd(-.3,.8),rnd(-.8,.8)));tracer(mz,tgt.clone().addScaledVector(tgt.clone().sub(mz).normalize(),15));SND.whiz();}}}
