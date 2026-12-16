@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback · Trenchline '44</title>
+<style>
+:root{--bg:#16150f;--card:#22201a;--ink:#e9e3d3;--mut:#a59f8e;--acc:#e8a33d;--line:#3d3a2f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin-bottom:24px}a{color:var(--acc)}
+form{background:var(--card);border:1px solid var(--line);padding:18px;display:grid;gap:10px;margin-bottom:28px}
+label{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+input,textarea{width:100%;background:#12110d;color:var(--ink);border:1px solid var(--line);padding:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{background:var(--acc);color:#1b1408;border:0;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button:disabled{opacity:.5}
+#st{font-size:14px;color:var(--mut);min-height:1.5em}
+.hp{position:absolute;left:-9999px}
+h2{font-size:18px;margin:0 0 12px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.it{border-top:1px solid var(--line);padding:14px 0}.it p{margin:0 0 6px;white-space:pre-wrap;word-wrap:break-word}
+.meta{font-size:13px;color:var(--mut)}
+</style></head><body><main>
+<h1>Trenchline <span>'44</span> feedback</h1>
+<div class="sub">Found a bug or have an idea? Leave it here. <a href="/">Back to the game</a></div>
+<form id="f">
+ <label for="name">Name (optional)</label><input id="name" maxlength="30" autocomplete="nickname">
+ <label for="msg">Your feedback</label><textarea id="msg" maxlength="1500" required></textarea>
+ <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <button id="go">Send feedback</button><div id="st"></div>
+</form>
+<h2 id="h">Recent feedback</h2><div id="list"><div class="meta">Loading…</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=new URLSearchParams(location.search);if(q.get('msg'))$('msg').value=q.get('msg').slice(0,1500);
+async function load(){try{const r=await fetch('/api/feedback',{cache:'no-store'});const d=await r.json();if(!d.ok)throw 0;
+ $('h').textContent='Recent feedback ('+d.total+')';$('list').innerHTML=d.items.length?d.items.map(i=>`<div class="it"><p>${esc(i.msg)}</p><div class="meta">${esc(i.name||'Anonymous')} · ${new Date(i.t).toLocaleString()}${i.mode?' · '+esc(i.mode):''}${i.device?' · '+esc(i.device):''}</div></div>`).join(''):'<div class="meta">No feedback yet. Be the first!</div>';}
+ catch(e){$('list').innerHTML='<div class="meta">Could not load feedback right now.</div>';}}
+$('f').onsubmit=async e=>{e.preventDefault();const msg=$('msg').value.trim();if(msg.length<2){$('st').textContent='Write a bit more first.';return;}
+ $('go').disabled=true;$('st').textContent='Sending…';
+ try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,name:$('name').value,website:$('website').value,mode:q.get('mode')||'',device:q.get('device')||''})});const d=await r.json();
+  if(!d.ok)throw new Error(d.error);$('msg').value='';$('st').textContent='Thanks! Your feedback was sent.';load();}
+ catch(e){$('st').textContent='Sorry, that did not send: '+(e.message||'try again later.');}
+ $('go').disabled=false;};
+load();
+</script></body></html>
