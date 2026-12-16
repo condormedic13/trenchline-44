@@ -59,6 +59,11 @@ body.hc #map,body.hc #comp,body.hc #xh,body.hc #ammo,body.hc #hpw,body.hc #sw,bo
 #pop small{display:block;font-size:14px;color:var(--ink)}
 #pop.on{animation:pp 1.1s}
 @keyframes pp{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
+#bsplat,#dirtfx,#gasfx{position:absolute;inset:0;opacity:0;pointer-events:none}
+#bsplat{background:radial-gradient(circle at 12% 20%,rgba(120,0,0,.75) 0 3%,transparent 6%),radial-gradient(circle at 85% 30%,rgba(110,0,0,.7) 0 2.5%,transparent 5%),radial-gradient(circle at 20% 82%,rgba(100,0,0,.7) 0 4%,transparent 7%),radial-gradient(circle at 78% 78%,rgba(120,5,0,.65) 0 2%,transparent 4.5%),radial-gradient(circle at 8% 55%,rgba(90,0,0,.6) 0 2%,transparent 4%)}
+#dirtfx{background:radial-gradient(circle at 15% 25%,rgba(60,45,30,.85) 0 4%,transparent 8%),radial-gradient(circle at 70% 15%,rgba(55,42,28,.8) 0 3%,transparent 6%),radial-gradient(circle at 88% 65%,rgba(60,45,30,.85) 0 5%,transparent 9%),radial-gradient(circle at 30% 85%,rgba(50,38,25,.8) 0 3.5%,transparent 7%),radial-gradient(ellipse at center,transparent 50%,rgba(70,55,35,.5) 100%)}
+#gasfx{background:radial-gradient(ellipse at center,rgba(170,180,60,.35) 20%,rgba(120,130,30,.85) 100%)}
+#maskfx{position:absolute;inset:0;display:none;pointer-events:none}#maskfx svg{width:100%;height:100%;display:block}
 #blood{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 35%,rgba(150,10,5,.55) 70%,rgba(90,0,0,.95) 100%)}
 #dir{position:absolute;left:50%;top:50%}
 #dir div{position:absolute;left:-60px;top:-150px;width:120px;height:150px;transform-origin:60px 150px;opacity:0}
@@ -158,7 +163,7 @@ h1 span{color:var(--acc)}
   <div id="obj"><b>Objective</b>Hold the front-line trench</div>
   <div id="score"><b id="sc">0</b><span id="wv">Wave 1</span> · <span id="kl">0</span> kills</div>
   <div id="feed"></div>
-  <div id="blood"></div>
+  <div id="blood"></div><div id="bsplat" class="fx"></div><div id="dirtfx" class="fx"></div><div id="gasfx" class="fx"></div><div id="maskfx" class="fx"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><mask id="mkl"><rect width="100" height="100" fill="#fff"/><ellipse cx="30" cy="48" rx="21" ry="34" fill="#000"/><ellipse cx="70" cy="48" rx="21" ry="34" fill="#000"/></mask><radialGradient id="mkg"><stop offset=".7" stop-color="#8a9a80" stop-opacity="0"/><stop offset="1" stop-color="#8a9a80" stop-opacity=".25"/></radialGradient></defs><rect width="100" height="100" fill="#0b0c0a" opacity=".94" mask="url(#mkl)"/><ellipse cx="30" cy="48" rx="21" ry="34" fill="url(#mkg)"/><ellipse cx="70" cy="48" rx="21" ry="34" fill="url(#mkg)"/></svg></div>
   <div id="scope"><i></i></div>
   <div id="xh"><i></i><i></i><i></i><i></i></div>
   <div id="hit"></div>
@@ -192,7 +197,7 @@ h1 span{color:var(--acc)}
         <b>1 / 2 · Wheel</b><span>Primary · Sidearm (pistol or RPG)</span>
         <b>G / Q</b><span>Frag grenade · Smoke, AT or satchel charge</span>
         <b>F</b><span>Resupply at the ammo crate · man a mounted machine gun · hold to cut barbed wire</span>
-        <b>E</b><span>Melee attack</span><b>Z / X</b><span>Lean left / right</span><b>T</b><span>Chat in multiplayer (Enter to send)</span>
+        <b>E</b><span>Melee attack</span><b>H</b><span>Gas mask on / off</span><b>Z / X</b><span>Lean left / right</span><b>T</b><span>Chat in multiplayer (Enter to send)</span>
         <b>G near a live grenade</b><span>Throw an enemy grenade back</span>
         <b>3 – 6</b><span>Killstreaks: recon plane (3 kills) · supply drop (4) · artillery barrage (5) · flak vest (6, automatic) · air strike (7)</span><b>Controller</b><span>Sticks move and look · RT fire · LT aim · A jump · B crouch · X reload · Y swap · RB frag · LB smoke/AT · L3 sprint · R3 melee · D-pad killstreaks · Start pause</span>
       </div>
@@ -243,6 +248,7 @@ h1 span{color:var(--acc)}
  <button data-a="sup" id="tbsup" class="tb sm" style="left:50%;bottom:118px;transform:translateX(-160px)">Supply</button>
  <button data-a="air" id="tbair" class="tb sm" style="left:50%;bottom:118px;transform:translateX(60px)">Air strike</button>
  <button data-a="arty" id="tbart" class="tb sm" style="left:50%;bottom:64px;transform:translateX(60px)">Artillery</button>
+ <button data-a="mask" id="tbmask" class="tb sm" style="left:50%;top:64px;transform:translateX(-50%);display:none">Mask</button>
  <button data-a="use" id="tbuse" class="tb sm" style="right:174px;bottom:84px">Use</button>
 </div>
 <div id="rot" class="ov"><div class="card"><h2>Turn your phone sideways</h2><p>Trenchline '44 plays in landscape.</p></div></div>
@@ -406,7 +412,8 @@ let ti=0;
 function tracer(a,b){const t=tracers[ti++%tracers.length];const p=t.l.geometry.attributes.position;
  const d=new V().subVectors(b,a),len=d.length();const s=Math.random()*.4;const st=a.clone().addScaledVector(d,s*.5),en=a.clone().addScaledVector(d,Math.min(1,s*.5+Math.min(.5,8/len)));
  p.setXYZ(0,st.x,st.y,st.z);p.setXYZ(1,en.x,en.y,en.z);p.needsUpdate=true;t.l.visible=true;t.t=.06;}
-function impact(p,blood){if(blood){for(let i=0;i<5;i++)emit(p,{c:0x7a1008,size:.25,grow:.5,life:.5,v:new V(rnd(-1,1),rnd(0,1.5),rnd(-1,1)),g:-4,op:.9});return;}
+function impact(p,blood){if(blood){for(let i=0;i<9;i++)emit(p,{c:i<3?0x9a0c06:0x5a0503,size:.1+Math.random()*.18,grow:.4,life:.45+Math.random()*.4,v:new V(rnd(-2,2),rnd(.2,2.4),rnd(-2,2)),g:-9,op:.95});emit(p,{c:0x6a0806,size:.35,grow:.8,life:.35,op:.6});if(Math.random()<.6)bloodDecal(p);return;}
+ for(let i=0;i<3;i++)emit(p,{c:0x3a2e22,size:.07,life:.7,v:new V(rnd(-1.6,1.6),rnd(1.5,3.5),rnd(-1.6,1.6)),g:-12,op:1});
  for(let i=0;i<4;i++)emit(p,{c:0x5a4c3a,size:.2,grow:.8,life:.8,v:new V(rnd(-.6,.6),rnd(.6,1.8),rnd(-.6,.6)),g:-3,op:.85});
  emit(p,{c:0xffc070,size:.12,life:.06,add:1});}
 function explosion(p,big=1){
@@ -509,6 +516,7 @@ const PRIM=[
  {id:'mp48',name:'MP-48',cls:'Submachine gun · 3D',mag:32,res:160,rate:.095,auto:1,dmg:31,head:2.2,spread:.045,ads:.012,kick:.014,reload:2.4,fov:58,mob:1.1,snd:'smg',model:'mp48',b:{rl:.28,bl:.22,stock:.26,mag:[.03,.16,.04],magZ:-.08,grip:1}},
  {id:'bar',name:'B.A.R.',cls:'Automatic rifle',mag:20,res:100,rate:.13,auto:1,dmg:50,head:2.4,spread:.045,ads:.006,kick:.03,reload:3,fov:52,mob:.88,snd:'rifle2',b:{rl:.32,rh:.065,bl:.46,stock:.32,fore:.2,mag:[.04,.11,.08],magZ:-.02,grip:1,bipod:1}},
  {id:'springfield',name:'Springfield',cls:'Scoped bolt-action',mag:5,res:30,rate:1.15,auto:0,dmg:150,head:3,spread:.07,ads:0,kick:.07,reload:2.8,fov:17,mob:.95,snd:'rifle',bolt:1,scope:1,b:{rl:.22,bl:.46,stock:.34,fore:.44,scope:1,bolt:1}},
+ {id:'flame',name:'Flamethrower',cls:'Short range · sets enemies alight',mag:100,res:200,rate:.06,auto:1,dmg:7,head:1,spread:.06,ads:.05,kick:.002,reload:3.4,fov:64,mob:.9,snd:'smg',flame:1,b:{rl:.36,rh:.08,bl:.32,br:.035,grip:1,fgrip:1,mag:[.13,.13,.22],magZ:.03}},
  {id:'trench',name:'Trench Gun',cls:'Pump shotgun · 3D',model:'shotgun',mag:6,res:36,rate:.85,auto:0,dmg:24,pellets:9,head:1.5,spread:.075,ads:.055,kick:.09,reload:3.2,fov:62,mob:1.05,snd:'shotgun',pump:1,b:{rl:.2,bl:.4,stock:.32,pump:1,br:.015}}];
 const BAZ={id:'bazooka',name:'RPG',cls:'Rocket launcher',model:'rpg',mag:1,res:4,rate:.6,auto:0,dmg:0,head:1,spread:.01,ads:.004,kick:.14,reload:2.6,fov:55,mob:.88,snd:'rocket',rocket:1,b:{rocket:1}};
 const SIDE=[
@@ -570,7 +578,8 @@ function spawnEnemy(){
  const rifle=s.kind==='enemy'&&Math.random()<(G.var==='snp'?.65:.3);
  const e={...sm,p:sm.g.position,hp:100,los:false,losT:rnd(0,.3),fireT:rnd(2,4),role:rifle?'rifle':'assault',post:rifle?new V(x,0,z+1.2):null,
   mode:'adv',modeT:rnd(2,4),ph:0,dead:false,dT:0,seen:0,nadeT:rnd(8,18),yaw:0,moving:false,crouch:0,stT:0,lp:new V(x,0,z),det:new V(),detT:0,goal:new V(rnd(-80,80),0,rnd(-50,-20))};
- for(const m of sm.parts){m.userData.e=e;hitM.push(m);}E.push(e);G.alive++;}
+ for(const m of sm.parts){m.userData.e=e;hitM.push(m);}E.push(e);G.alive++;
+ if(e.role==='assault'){if(G.offN>0){G.offN--;makeOfficer(e);}else if(G.medN>0&&Math.random()<.5){G.medN--;makeMedic(e);}}}
 
 /* ---------- physics helpers ---------- */
 function collide(p,r,feet,h){for(const c of cols){if(c.y1<=feet+.45||c.y0>=feet+h)continue;const nx=clamp(p.x,c.x0,c.x1),nzz=clamp(p.z,c.z0,c.z1),dx=p.x-nx,dz=p.z-nzz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-9){const d=Math.sqrt(d2);p.x=nx+dx/d*r;p.z=nzz+dz/d*r;}else{const l=p.x-c.x0,rr=c.x1-p.x,t=p.z-c.z0,b=c.z1-p.z,m=Math.min(l,rr,t,b);if(m===l)p.x=c.x0-r;else if(m===rr)p.x=c.x1+r;else if(m===t)p.z=c.z0-r;else p.z=c.z1+r;}}}}
@@ -588,14 +597,14 @@ function pop(t,s){const p=$('pop');p.innerHTML=t+(s?`<small>${s}</small>`:'');p.
 function hitmark(k){const h=$('hit');h.className='';void h.offsetWidth;h.className=k?'on k':'on';}
 let banT=0;function banner(t,s,d=3){$('bt').textContent=t;$('bs').textContent=s;$('banner').style.opacity=1;banT=d;}
 const dirs=[...$('dir').children].map(el=>({el,t:0,src:new V()}));let di=0;
-function hurt(d,src){if(src&&src.clone&&G.state==='play')P.killer=src.clone();if(G.state!=='play'&&!(MP.on&&G.state==='pause'))return;if(MP.on&&MP.dead)return;if(P.armor>0){const a=Math.min(P.armor,d*.65);P.armor-=a;d-=a;}P.hp-=d*(G.var==='hc'?1.5:1);P.lastHit=0;shake=Math.max(shake,.4);SND.hurt();const s=dirs[di++%dirs.length];s.t=1.4;s.src.copy(src);if(P.hp<=0)die();}
+function hurt(d,src){if(src&&src.clone&&G.state==='play')P.killer=src.clone();if(G.state!=='play'&&!(MP.on&&G.state==='pause'))return;if(MP.on&&MP.dead)return;if(P.armor>0){const a=Math.min(P.armor,d*.65);P.armor-=a;d-=a;}P.hp-=d*(G.var==='hc'?1.5:1);G.bsp=Math.min(.9,(G.bsp||0)+d/35);P.lastHit=0;shake=Math.max(shake,.4);SND.hurt();const s=dirs[di++%dirs.length];s.t=1.4;s.src.copy(src);if(P.hp<=0)die();}
 
 /* ---------- shooting ---------- */
 function fire(){
  const w=W();if(cd>0||reloading>0||swT>0||sprintT>.5||cycleT>0||P.climb)return;
  if(w===MGW){if(G.mgLock>0)return;G.mgHeat=(G.mgHeat||0)+.05;if(G.mgHeat>=1){G.mgLock=2.2;SND.click();banner('Overheated','Let the barrel cool',1.2);}}
  if(w.cur<=0){SND.click();cd=.25;if(w.reserve>0)startReload();return;}
- w.cur--;cd=w.rate;audio();SND[w.snd]();gunTail(w);
+ w.cur--;cd=w.rate;audio();if(w.flame){fireFlame(w);return;}SND[w.snd]();gunTail(w);
  if(w.rocket){fireRocket();recP+=w.kick;kz=.12;kr=.2;shake=Math.max(shake,.25);if(w.cur===0&&w.reserve>0)setTimeout(()=>{if(W()===w&&w.cur===0)startReload();},350);return;}
  ST.shots++;const vm=vmFor(w);vm.fl.visible=true;vm.fl.material.rotation=Math.random()*6;flashT=.05;wFl.intensity=3;
  flashL.position.copy(cam.position);flashL.intensity=2.5;
@@ -625,14 +634,14 @@ function fire(){
  if(w.cur===0&&w.reserve>0)setTimeout(()=>{if(W()===w&&w.cur===0)startReload();},w.ping?450:250);}
 function startReload(){const w=W();if(reloading>0||w.cur>=w.mag||w.reserve<=0||swT>0)return;reloading=w.reload;SND.reload(w.reload);}
 function kill(e,how,wname){if(e.tgt){tgtHit(e,how);return;}
- e.dead=true;e.dT=0;e.fall=Math.random()<.5?-1:1;e.fz=rnd(-.5,.5);{const kx=e.p.x-P.p.x,kz=e.p.z-P.p.z,kl=Math.hypot(kx,kz)||1,ks=rnd(1.2,2.6)*(how==='nade'||how==='art'?2.2:1);e.kb=new V(kx/kl*ks,0,kz/kl*ks);if(how!=='enemy'&&how!=='ally'&&how!=='art')e.fall=-1;}G.alive--;
+ e.dead=true;e.dT=0;e.fall=Math.random()<.5?-1:1;e.fz=rnd(-.5,.5);{const kx=e.p.x-P.p.x,kz=e.p.z-P.p.z,kl=Math.hypot(kx,kz)||1,ks=rnd(1.2,2.6)*(how==='nade'||how==='art'?2.2:1);e.kb=new V(kx/kl*ks,0,kz/kl*ks);if(how!=='enemy'&&how!=='ally'&&how!=='art')e.fall=-1;}G.alive--;e.burn=0;if(e.mk)e.mk.visible=false;if(e.off)offDown(e);
  for(const m of e.parts){const i=hitM.indexOf(m);if(i>=0)hitM.splice(i,1);}
  if(how==='art'){feed('Artillery <span class="w">[Barrage]</span> Enemy soldier');return;}
  if(how==='enemy')return;
  if(how==='ally'){feed(`${esc(wname)} <span class="w">[M1 Garand]</span> Enemy ${e.role==='rifle'?'rifleman':'stormtrooper'}`);return;}
- G.kills++;ST.kills++;if(how==='head')ST.heads++;streakKill();medalKill(how);if(how==='head')G.hsG=(G.hsG||0)+1;if(how==='melee'){ST.melee=(ST.melee||0)+1;G.melG=(G.melG||0)+1;}checkCh();const mgk=e.role==='mg',snk=e.role==='snp';const pts=(how==='head'||how==='nade'?150:how==='melee'?200:100)+(mgk?200:snk?150:0);G.score+=pts;
- pop('+'+pts,mgk?'Machine gunner killed':snk?'Sniper killed':how==='head'?'Headshot':how==='melee'?'Melee kill':how==='nade'?(wname==='Artillery'?'Artillery kill':'Grenade kill'):'Enemy killed');
- feed(`You <span class="w">[${wname}]</span> Enemy ${mgk?'machine gunner':snk?'sniper':e.role==='rifle'?'rifleman':'stormtrooper'}${how==='head'?' <span class="h">headshot</span>':''}`);
+ G.kills++;ST.kills++;if(how==='head')ST.heads++;streakKill();medalKill(how);if(how==='head')G.hsG=(G.hsG||0)+1;if(how==='melee'){ST.melee=(ST.melee||0)+1;G.melG=(G.melG||0)+1;}checkCh();const mgk=e.role==='mg',snk=e.role==='snp';const pts=(how==='head'||how==='nade'?150:how==='melee'?200:100)+(mgk?200:snk?150:e.off?150:e.med?100:0);G.score+=pts;
+ pop('+'+pts,e.off?'Officer killed':e.med?'Medic killed':how==='fire'?'Burned':mgk?'Machine gunner killed':snk?'Sniper killed':how==='head'?'Headshot':how==='melee'?'Melee kill':how==='nade'?(wname==='Artillery'?'Artillery kill':'Grenade kill'):'Enemy killed');
+ feed(`You <span class="w">[${wname}]</span> Enemy ${e.off?'officer':e.med?'medic':mgk?'machine gunner':snk?'sniper':e.role==='rifle'?'rifleman':'stormtrooper'}${how==='head'?' <span class="h">headshot</span>':''}`);
  if(G.var==='surv'&&Math.random()<.3)dropAmmo(e.p,true);else if(Math.random()<.4)dropAmmo(e.p);}
 const medM=new R.MeshLambertMaterial({color:0xeeeeee}),redM=new R.MeshBasicMaterial({color:0xb01818});
 function dropAmmo(p,med){const g=new R.Group();if(med){const b=new R.Mesh(B(.4,.28,.28),medM);g.add(b);const c1=new R.Mesh(B(.08,.2,.3),redM),c2=new R.Mesh(B(.22,.07,.3),redM);g.add(c1,c2);}else{const b=new R.Mesh(B(.45,.25,.28),M.wood);b.castShadow=true;g.add(b);const l=new R.Mesh(B(.47,.06,.3),M.uni2);l.position.y=.05;g.add(l);}g.position.set(p.x,p.y+.2,p.z);scene.add(g);picks.push({g,t:30,y:p.y,med});}
@@ -643,7 +652,7 @@ function playerThrow(kind){if(kind==='frag'&&throwCD<=0&&!MP.on){const tb=nades.
  if(throwCD>0||G[kind]<=0||reloading>0)return;G[kind]--;throwCD=.9;const f=new V();cam.getWorldDirection(f);
  throwNade(kind,cam.position.clone().addScaledVector(f,.4).add(new V(0,-.1,0)),f.multiplyScalar(kind==='at'?13:kind==='sat'?10:17).add(new V(0,3.5,0)).add(new V(P.v.x,0,P.v.z)),'p');if(MP.on){const nn=nades[nades.length-1];pushEv({t:'n',k:kind,p:[r2(nn.m.position.x),r2(nn.m.position.y),r2(nn.m.position.z)],v:[r2(nn.v.x),r2(nn.v.y),r2(nn.v.z)]});}swT=Math.max(swT,.35);swTo=-1;}
 function blast(p,r,dmg,owner){
- explosion(p,owner==='art'?1.6:1);crater(p,owner==='art'||owner==='part'?2.6:owner==='psat'?2.4:1.5);const pd=p.distanceTo(eyePos());SND.boom(pd);shake=Math.max(shake,clamp(1.6-pd*.05,0,1.3));
+ {const dd=p.distanceTo(P.p);if(dd<10&&G.state==='play')G.dirtS=Math.max(G.dirtS||0,1-dd/10);}explosion(p,owner==='art'?1.6:1);crater(p,owner==='art'||owner==='part'?2.6:owner==='psat'?2.4:1.5);const pd=p.distanceTo(eyePos());SND.boom(pd);shake=Math.max(shake,clamp(1.6-pd*.05,0,1.3));
  const pl=owner==='p'||owner==='pat'||owner==='prk'||owner==='part'||owner==='psat';
  if(owner!=='tank')for(const e of E){if(e.dead)continue;const d=e.p.distanceTo(p);if(d<r){e.hp-=dmg*(1-d/r);if(e.hp<=0)kill(e,pl?'nade':owner==='art'?'art':'enemy',owner==='pat'?'AT grenade':owner==='prk'?'RPG':owner==='part'?'Artillery':owner==='psat'?'Satchel':'Frag');}}
  if(owner!=='tank')for(const t of tanks){if(t.dead)continue;const c=t.col,d=Math.hypot(p.x-clamp(p.x,c.x0,c.x1),p.y-clamp(p.y,c.y0,c.y1),p.z-clamp(p.z,c.z0,c.z1)),tr=owner==='pat'||owner==='prk'?4.5:r*.7;if(d<tr){const td=(owner==='psat'?800:owner==='prk'?700:owner==='pat'?520:owner==='art'?300:230)*(1-d/tr*.6);hurtTank(t,td,owner==='prk'?'rk':owner==='pat'?'at':pl?'nade':'art');if(pl&&!t.dead){hitmark(false);SND.clank();}}}
@@ -682,6 +691,9 @@ function updEnemies(dt){
     if(e.modeT<=0){if(e.los&&dist>12){e.mode='hold';e.modeT=rnd(1.8,3.5);}else e.modeT=rnd(2,4);}}
    else if(e.modeT<=0){e.mode='adv';e.modeT=rnd(3,6);}
    if(dist<4&&e.los){mx=-dx;mz=-dz;sp=1.5;}}
+  if(e.med){const rv=medThink(e,dt);if(rv){mx=rv.x;mz=rv.z;sp=rv.k?0:4;e.mode=rv.k?'hold':'adv';e.modeT=1;}}
+  if(e.panic>0){e.panic-=dt;mx=-dx;mz=-dz;sp=3;e.mode='adv';e.modeT=1;e.fireT=Math.max(e.fireT,.4);}
+  if(e.burn>0){e.bd=(e.bd==null?Math.random()*6:e.bd)+rnd(-4,4)*dt;mx=Math.cos(e.bd);mz=Math.sin(e.bd);sp=4.4;e.mode='adv';e.modeT=1;e.fireT=Math.max(e.fireT,.5);}
   e.crouch+=((e.mode==='hold'&&e.role!=='rifle'?1:0)-e.crouch)*Math.min(1,dt*6);
   if(e.mode==='hold'&&e.role!=='rifle'){mx=mz=0;}
   if(inWire(e.p.x,e.p.z))sp*=.35;
@@ -693,7 +705,7 @@ function updEnemies(dt){
   const ty=e.los?Math.atan2(dx,dz):(e.moving?Math.atan2(mx,mz):e.yaw);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*7);e.g.rotation.y=e.yaw;
   const sw=e.moving?Math.sin(e.ph)*.6:0;legPose(e,sw,e.crouch);e.up.position.y=-e.crouch*.45;
   e.arm.rotation.x=e.los?-Math.atan2(P.p.y+1.3-(e.p.y+1.45),dist)*.8:.25;
-  if((e.los||e.ta)&&dist<(e.role==='rifle'?140:70)+(e.ta?40:0)){e.fireT-=dt*(e.mode==='hold'||e.role==='rifle'?1:.45);if(e.fireT<=0){e.fireT=rnd(1.2,2.6)/(1+G.wave*.05);if(e.ta)eFireAlly(e,e.ta);else eFire(e,dist);}}
+  if((e.los||e.ta)&&dist<(e.role==='rifle'?140:70)+(e.ta?40:0)){e.fireT-=dt*(e.mode==='hold'||e.role==='rifle'?1:.45)*(e.brave>0?1.5:1);if(e.fireT<=0){e.fireT=rnd(1.2,2.6)/(1+G.wave*.05);if(e.ta)eFireAlly(e,e.ta);else eFire(e,dist);}}
   if(!e.los&&dist<32&&dist>7){e.nadeT-=dt;if(e.nadeT<=0){e.nadeT=rnd(14,26);const s=new V(e.p.x,e.p.y+1.8,e.p.z),tg=new V(P.p.x+rnd(-2.5,2.5),P.p.y,P.p.z+rnd(-2.5,2.5)),Tt=1.4;throwNade('frag',s,new V((tg.x-s.x)/Tt,(tg.y-s.y+.5*20*Tt*Tt)/Tt,(tg.z-s.z)/Tt),'e');}}}}
 function eFireAlly(e,a){e.seen=2.5;e.yaw=Math.atan2(a.p.x-e.p.x,a.p.z-e.p.z);e.g.rotation.y=e.yaw;const mz=e.g.localToWorld(new V(.1,1.42-e.crouch*.45,1.15));emit(mz,{tex:ftex,size:.5,life:.06,add:1});SND.enemy(mz.distanceTo(eyePos()));
  const d=Math.hypot(a.p.x-e.p.x,a.p.z-e.p.z),tg=new V(a.p.x,a.p.y+1.3-a.crouch*.45,a.p.z);if(Math.random()<clamp(.4-d*.004,.08,.4)*(a.crouch>.5?.5:1)){tracer(mz,tg);impact(tg,true);hurtAlly(a,rnd(14,24));}else{tg.add(new V(rnd(-1.5,1.5),rnd(-.5,1.2),rnd(-1.5,1.5)));tracer(mz,tg);}}
@@ -973,13 +985,82 @@ function updRockets(dt){
 function buildLoadout(){const p=PRIM.find(x=>x.id===(G.var==='snp'?'springfield':LO.p))||PRIM[0],s=SIDE.find(x=>x.id===LO.s)||SIDE[0],e=EQUIP.find(x=>x.id===LO.e)||EQUIP[0];
  for(const v of Object.values(vmCache))v.g.visible=false;
  WS=[p,s].map(w=>({...w,cur:w.mag,reserve:w.res*e.am,resMax:w.res*e.am*1.5}));G.frag=e.frag;G.smoke=e.smoke;G.at=e.at||0;G.sat=e.sat||0;G.eq=e;cur=0;vmFor(WS[0]).g.visible=true;vmFor(WS[1]);}
+/* ---------- batch 7: flamethrower, officers, medics, planes, gas, gore, uniforms ---------- */
+function mkIcon(draw){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');draw(g);const t=new R.CanvasTexture(c);return new R.SpriteMaterial({map:t,transparent:true,depthWrite:false});}
+const OFFM=mkIcon(g=>{g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#e8b830';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?11:25;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r);}g.closePath();g.fill();});
+const MEDM=mkIcon(g=>{g.fillStyle='#f2f2f2';g.beginPath();g.arc(32,32,29,0,7);g.fill();g.fillStyle='#c01818';g.fillRect(26,12,12,40);g.fillRect(12,26,40,12);});
+function markE(e,mat){const s=new R.Sprite(mat);s.scale.setScalar(.42);s.position.set(0,2.3,0);e.g.add(s);e.mk=s;}
+function makeOfficer(e){e.off=1;e.hp=160;markE(e,OFFM);feed('<span class="h">Enemy officer leading the attack · nearby troops fight harder</span>');}
+function makeMedic(e){e.med=1;markE(e,MEDM);feed('<span class="h">Enemy medic · he will revive the fallen</span>');}
+function offDown(e){let n=0;for(const o of E){if(o.dead||o===e||o.role==='mg'||o.role==='snp')continue;if(o.p.distanceTo(e.p)<18){o.panic=rnd(3.5,5);n++;}}if(n)feed(`<span class="w">Officer down · ${n} enemies fall back</span>`);}
+function revive(t){t.dead=false;t.hp=60;t.dT=0;t.g.rotation.x=0;t.g.rotation.z=0;t.kb=null;t.rvd=1;t.mode='hold';t.modeT=2;if(t.role==='rifle')t.role='assault';t.burn=0;for(const m of t.parts)hitM.push(m);G.alive++;t.arm.rotation.x=.25;if(t.mk)t.mk.visible=true;feed('<span class="h">An enemy medic revived a soldier</span>');}
+function medThink(e,dt){
+ if(e.rvT>0){e.rvT-=dt;e.fireT=Math.max(e.fireT,.6);const t=e.rvTg;if(!t||!t.dead||t.dT>7.5){e.rvT=0;e.rvTg=null;return null;}if(e.rvT<=0){revive(t);e.rvTg=null;e.rvCD=4;}return{x:0,z:0,k:1};}
+ e.rvCD=(e.rvCD||0)-dt;if(e.rvTg&&(!e.rvTg.dead||e.rvTg.dT>6.5))e.rvTg=null;
+ if(!e.rvTg&&e.rvCD<=0){e.rvCD=.5;let bd=26;for(const o of E){if(!o.dead||o.rvd||o.dT>5||o.tgt||o.role==='mg'||o.role==='snp'||E.some(m=>m!==e&&m.rvTg===o))continue;const d=Math.hypot(o.p.x-e.p.x,o.p.z-e.p.z);if(d<bd){bd=d;e.rvTg=o;}}}
+ if(e.rvTg){const t=e.rvTg,x=t.p.x-e.p.x,z=t.p.z-e.p.z;if(Math.hypot(x,z)<1.3){e.rvT=3;return{x:0,z:0,k:1};}return{x,z};}
+ return null;}
+// flamethrower
+let flSnd=0;
+function fireFlame(w){const f=new V();cam.getWorldDirection(f);const mz=cam.localToWorld(new V(adsT>.5?.02:.16,adsT>.5?-.1:-.17,-.9));
+ flSnd-=w.rate;if(flSnd<=0){flSnd=.16;nz(.28,900,260,.45);nz(.22,2600,700,.14,'bandpass',1.2);}
+ for(let i=0;i<3;i++){const d=f.clone().add(new V(rnd(-.05,.05),rnd(-.02,.06),rnd(-.05,.05))).normalize();emit(mz,{tex:ftex,c:i?0xff7a20:0xffd060,size:.22,grow:2.6,life:rnd(.45,.65),v:d.multiplyScalar(rnd(20,25)).add(new V(0,.8,0)),g:2.5,op:.95,add:1});}
+ if(Math.random()<.3)emit(mz.clone().addScaledVector(f,8),{c:0x2a2420,size:.8,grow:2.5,life:1.3,v:new V(rnd(-.4,.4),1.6,rnd(-.4,.4)),op:.45});
+ recP+=.0015;flashL.position.copy(cam.position);flashL.intensity=1.6;
+ const o=cam.position,cs=Math.cos(.2);let hit=0;
+ for(const e of E){if(e.dead||e.tgt)continue;const c=new V(e.p.x,e.p.y+1.1,e.p.z),d=c.clone().sub(o),L=d.length();if(L>14||L<.1)continue;if(d.divideScalar(L).dot(f)<cs)continue;if(!los(o,c))continue;
+  e.hp-=w.dmg*(G.var==='hc'?1.6:1);e.burn=2.4;hit=1;if(e.hp<=0)kill(e,'fire','Flamethrower');}
+ if(MP.on)for(const r of MP.rem.values()){if(!r.al||r.tm===MP.team)continue;const c=r.sm.g.position.clone().add(new V(0,1.1,0)),d=c.clone().sub(o),L=d.length();if(L>14)continue;if(d.divideScalar(L).dot(f)<cs||!los(o,c))continue;r.fa=(r.fa||0)+w.dmg*1.4;hit=1;if(r.fa>=12){pushEv({t:'h',to:r.peer,d:Math.round(r.fa),w:'Flamethrower',hd:0});r.hp-=r.fa;r.fa=0;}}
+ if(hit&&Math.random()<.25)hitmark(false);
+ if(w.cur===0&&w.reserve>0)setTimeout(()=>{if(W()===w&&w.cur===0)startReload();},250);}
+// strafing planes
+let PL=null;
+function startStrafe(){if(G.state!=='play'||MP.on)return;if(!PL){PL={g:new R.Group()};const mm=new R.MeshLambertMaterial({color:0x4a4f45});const b=new R.Mesh(B(1.1,1.1,8),mm);PL.g.add(b);const w=new R.Mesh(B(13,.16,1.9),mm);w.position.z=-.6;PL.g.add(w);const t=new R.Mesh(B(4.2,.12,1.1),mm);t.position.z=3.6;PL.g.add(t);const fn=new R.Mesh(B(.12,1.5,1.1),mm);fn.position.set(0,.75,3.7);PL.g.add(fn);const cr=new R.Mesh(B(1.4,.25,.25),new R.MeshLambertMaterial({color:0xd8d8c8}));cr.position.set(0,0,-4.1);PL.g.add(cr);scene.add(PL.g);}
+ const dir=Math.random()<.5?1:-1;PL.s={t:0,dir,z:P.p.z+rnd(-2,2),ft:0,n:0};PL.g.visible=true;
+ banner('Enemy plane!','Strafing run on your trench · get down',2.2);feed('<span class="h">Enemy fighter strafing the line!</span>');tn(70,95,5.5,.22,'sawtooth');tn(140,190,5.5,.08,'square');}
+function updPlane(dt){if(!PL||!PL.s)return;const s=PL.s;s.t+=dt;const x=-s.dir*190+s.dir*s.t*58,y=45-Math.max(0,22-Math.abs(x)*.12);PL.g.position.set(x,y,s.z);PL.g.rotation.set(0,-s.dir*Math.PI/2,s.dir*.15);PL.cr=(PL.cr||0)+dt*60;PL.g.children[4].rotation.z=PL.cr;
+ const ix0=x+s.dir*24;
+ if(Math.abs(ix0)<100){s.ft-=dt;while(s.ft<=0){s.ft+=.02;s.n++;const side=s.n%2?1.3:-1.3,ix=ix0+rnd(-1,1),iz=s.z+side+rnd(-.8,.8),p=new V(ix,groundAt(ix,iz,y),iz);impact(p);if(s.n%5===0)tracer(PL.g.position.clone(),p);if(s.n%4===0)nz(.07,3800,900,.25*clamp(1.4-p.distanceTo(P.p)/60,.15,1));
+  if(G.state==='play'&&Math.hypot(P.p.x-ix,P.p.z-iz)<1.4&&Math.abs(P.p.y-p.y)<2.2){hurt(10*(P.crouch?.6:1),PL.g.position.clone());s.hitP=1;}
+  for(const a of AL)if(!a.dead&&Math.hypot(a.p.x-ix,a.p.z-iz)<1.3)hurtAlly(a,22);}}
+ if(s.t>7.5){PL.s=null;PL.g.visible=false;}}
+// gas
+const GAS=[];let maskOn=false,maskT=0,gasHurtT=0,gasMat=null;
+function gasAttack(){if(G.state!=='play'||MP.on)return;banner('GAS! GAS! GAS!',(TC.on?'Tap Mask':GP.on?'Press Back / Select':'Press H')+' to put on your gas mask',3);feed('<span class="h">Gas shells landing in the trench!</span>');
+ for(let i=0;i<3;i++){const x=clamp(P.p.x+rnd(-14,14),-BX+5,BX-5),z=P.p.z+rnd(-3,3);setTimeout(()=>{if(G.state!=='play'&&G.state!=='pause')return;const p=new V(x,th(x,z),z);nz(.5,700,90,.9);emit(p,{c:0xd8d890,size:2,grow:3,life:1,op:.7});GAS.push({p,r:1,t:30});},600+i*500);}}
+function updGas(dt){let inG=null;
+ for(let i=GAS.length-1;i>=0;i--){const g=GAS[i];g.t-=dt;g.r=Math.min(7.5,g.r+dt*2.2)*(g.t<5?Math.max(.3,g.t/5):1);g.p.x+=dt*.25;g.e=(g.e||0)-dt;
+  if(g.e<=0){g.e=.12;for(let k=0;k<2;k++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*g.r;emit(new V(g.p.x+Math.cos(a)*r,g.p.y+rnd(.3,1.6),g.p.z+Math.sin(a)*r),{c:0xb9c048,size:2.4,grow:2,life:2.6,v:new V(rnd(-.2,.2),rnd(.05,.25),rnd(-.2,.2)),op:.32});}}
+  if(g.t<=0){GAS.splice(i,1);continue;}
+  if(Math.hypot(P.p.x-g.p.x,P.p.z-g.p.z)<g.r&&Math.abs(P.p.y-g.p.y)<3.5)inG=g;}
+ if(maskT>0){maskT-=dt;if(maskT<=0)maskOn=!maskOn;}
+ const safe=maskOn&&maskT<=0;
+ if(inG&&!safe&&G.state==='play'){gasHurtT-=dt;if(gasHurtT<=0){gasHurtT=.6;hurt(6,inG.p.clone());nz(.25,1600,400,.45,'bandpass',2);nz(.18,1200,300,.35,'bandpass',2,.3);}}
+ const ge=$('gasfx');ge.style.opacity=((inG&&!safe?.5:0)-(+ge.style.opacity||0))*Math.min(1,dt*2)+(+ge.style.opacity||0);
+ $('maskfx').style.display=maskOn&&maskT<=0||!maskOn&&maskT>0?'block':'none';
+ const mb=$('tbmask');if(mb){mb.style.display=TC.on&&(GAS.length||maskOn)?'block':'none';mb.classList.toggle('on',maskOn);}}
+function toggleMask(){if(G.state!=='play'||maskT>0)return;maskT=.8;nz(.4,500,200,.35);feed(maskOn?'Gas mask off':'Putting on gas mask…');}
+// blood decals and screen dirt
+const bloodD=[];const bloodM=new R.MeshBasicMaterial({color:0x3a0604,transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+function bloodDecal(p){const gy=groundAt(p.x,p.z,p.y);if(p.y-gy>2.2)return;let c;if(bloodD.length<36){c=new R.Mesh(new R.CircleGeometry(1,10),bloodM);c.rotation.x=-Math.PI/2;scene.add(c);bloodD.push(c);}else{c=bloodD.shift();bloodD.push(c);}c.position.set(p.x+rnd(-.4,.4),gy+.03,p.z+rnd(-.4,.4));c.scale.setScalar(rnd(.25,.55));c.rotation.z=Math.random()*6;}
+// enemy uniforms per wave
+const UNIF=[{n:'field grey',c:[1,1,1]},{n:'splinter camo',c:[.82,.95,.72]},{n:'tropical tan',c:[1,.9,.68]},{n:'dark assault grey',c:[.6,.62,.66]},{n:'blue-grey',c:[.74,.82,.98]},{n:'brown',c:[.92,.76,.6]}];
+function applyUnif(i){const u=UNIF[i%UNIF.length];const tint=m=>{if(!m)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).multiply(new R.Color(u.c[0],u.c[1],u.c[2]));};
+ if(soldMats)for(const m of soldMats.values())tint(m);tint(M.uni);tint(M.uni2);return u;}
+function updB7(dt){updPlane(dt);updGas(dt);
+ for(const o of E){if(o.dead||!o.off)continue;for(const e of E)if(!e.dead&&e!==o&&e.p.distanceTo(o.p)<15)e.brave=.4;}
+ for(const e of E){if(e.brave>0)e.brave-=dt;if(e.burn>0&&!e.dead){e.burn-=dt;e.hp-=40*dt;if(Math.random()<dt*14)emit(new V(e.p.x+rnd(-.2,.2),e.p.y+rnd(.4,1.6),e.p.z+rnd(-.2,.2)),{tex:ftex,c:0xff8a2a,size:.4,grow:.9,life:.5,v:new V(0,2,0),op:.9,add:1});if(e.hp<=0)kill(e,'fire','Flamethrower');}}
+ G.bsp=Math.max(0,(G.bsp||0)-dt*.5);G.dirtS=Math.max(0,(G.dirtS||0)-dt*.35);$('bsplat').style.opacity=G.bsp;$('dirtfx').style.opacity=G.dirtS;}
+function resetB7(){GAS.length=0;maskOn=false;maskT=0;if(PL){PL.s=null;PL.g.visible=false;}G.bsp=0;G.dirtS=0;applyUnif(0);}
+
 function reset(){
  for(const k of rockets)scene.remove(k.m);rockets.length=0;for(const a of AL)scene.remove(a.g);AL.length=0;for(const e of E)scene.remove(e.g);E.length=0;for(const t of tanks){scene.remove(t.g);stopTankSnd(t);const ci=cols.indexOf(t.col);if(ci>=0)cols.splice(ci,1);}tanks.length=0;hitM.length=0;for(const n of nades)scene.remove(n.m);nades.length=0;smokes.length=0;shells.length=0;for(const p of picks)scene.remove(p.g);picks.length=0;
  const sp=frontPts[9];P.p.set(sp[0],th(sp[0],sp[1]),sp[1]);P.v.set(0,0,0);P.yaw=0;P.pitch=0;P.hp=100;P.armor=0;P.crouch=false;P.lastHit=9;P.climb=null;P.cy=null;
+ resetB7();
  Object.assign(G,{tankN:0,tankT:0,wave:0,toSpawn:0,alive:0,spawnT:0,inter:6,todT:0,cycInit:0,cutT:0,score:0,kills:0,hsG:0,melG:0,medG:0,tankG:0,supT:0,artT:3,streak:0,reconT:0,xpS:0,mgHeat:0,mgLock:0});KS.recon=KS.art=KS.sup=KS.air=0;clearTargets();clearDogs();resetWire();for(const d of drops)scene.remove(d.g);drops.length=0;if(bomber)bomber.visible=false;medalQ.length=0;G.mk=0;G.hsRow=0;melT=0;G.objP=null;G.dc=null;if(objMark)objMark.visible=false;$('obj').innerHTML='<b>Objective</b>Hold the front-line trench';if(P.mg){vmFor(MGW).g.visible=false;P.mg.g.visible=true;P.mg=null;}if(!MGS.length)buildMGs();
  buildLoadout();adsT=0;ads=false;reloading=0;swT=0;cd=0;recP=recY=0;cycleT=0;$('feed').innerHTML='';
  banner('Hold the line','Step up onto the fire step to shoot over the parapet',5);}
-function startWave(){if(!MP.on&&G.wave+1>ST.bestWave){ST.bestWave=G.wave+1;saveST();}setTimeout(checkCh,50);if(G.mode!=='mp'){const n=AL.filter(a=>!a.dead).length;if(n<5){for(let k=n;k<5;k++)spawnAlly();if(G.wave>0)feed(`Reinforcements: ${5-n} riflemen joined your section`);}}G.wave++;G.waveT=0;if(G.mode!=='mp'&&G.wave>=2&&E.filter(e=>e.role==='mg'&&!e.dead).length<Math.min(2,G.wave-1)&&Math.random()<.65)setTimeout(spawnMG,rnd(3000,9000));if(G.mode==='solo'&&G.wave>=(G.var==='snp'?1:3)&&E.filter(e=>e.role==='snp'&&!e.dead).length<(G.var==='snp'?3:2)&&Math.random()<(G.var==='snp'?1:.5))setTimeout(()=>{if(G.state==='play'&&G.mode==='solo')spawnSniper();},rnd(4000,12000));G.toSpawn=Math.min(30,(G.toSpawn||0)+4+G.wave*3);G.tankN=G.wave>=3&&Math.random()<.12?1:0;G.tankT=10;SND.whistleCmd();banner('Wave '+G.wave,G.wave===1?'Whistles across the field. They are going over the top!':`${G.toSpawn} enemy soldiers attacking`);}
+function startWave(){if(!MP.on&&G.wave+1>ST.bestWave){ST.bestWave=G.wave+1;saveST();}setTimeout(checkCh,50);if(G.mode!=='mp'){const n=AL.filter(a=>!a.dead).length;if(n<5){for(let k=n;k<5;k++)spawnAlly();if(G.wave>0)feed(`Reinforcements: ${5-n} riflemen joined your section`);}}G.wave++;G.waveT=0;if(G.mode!=='mp'&&G.wave>=2&&E.filter(e=>e.role==='mg'&&!e.dead).length<Math.min(2,G.wave-1)&&Math.random()<.65)setTimeout(spawnMG,rnd(3000,9000));if(G.mode==='solo'&&G.wave>=(G.var==='snp'?1:3)&&E.filter(e=>e.role==='snp'&&!e.dead).length<(G.var==='snp'?3:2)&&Math.random()<(G.var==='snp'?1:.5))setTimeout(()=>{if(G.state==='play'&&G.mode==='solo')spawnSniper();},rnd(4000,12000));G.toSpawn=Math.min(30,(G.toSpawn||0)+4+G.wave*3);if(G.mode!=='mp'&&G.mode!=='train'){G.offN=G.wave>=3?(G.wave>=6?2:1):0;G.medN=G.wave>=2?(G.wave>=5?2:1):0;const u=applyUnif(G.wave-1);if(G.wave>1)setTimeout(()=>feed(`Enemy wave ${G.wave} wears ${u.n} uniforms`),2500);if(G.wave>=4&&Math.random()<.4)setTimeout(startStrafe,rnd(15000,40000));if(G.wave>=3&&Math.random()<.3)setTimeout(gasAttack,rnd(12000,35000));}G.tankN=G.wave>=3&&Math.random()<.12?1:0;G.tankT=10;SND.whistleCmd();banner('Wave '+G.wave,G.wave===1?'Whistles across the field. They are going over the top!':`${G.toSpawn} enemy soldiers attacking`);}
 function die(){G.streak=0;$('ocard').innerHTML=cardHTML();G.hsRow=0;if(!MP.on){ST.deaths++;ST.bestWave=Math.max(ST.bestWave,G.wave);saveST();}if(MP.on){mpDie();return;}G.dc={t:0,k:P.killer||null};banner('You were killed',P.killer?'By '+killerName(P.killer)+' · '+Math.round(P.killer.distanceTo(P.p))+' m away':'',3.2);for(const v of Object.values(vmCache))v.g.visible=false;$('xh').style.opacity=0;$('hpn').textContent=0;$('hpf').style.width='0%';window.__hpL=-1;G.state='dead';ads=false;trig=false;document.exitPointerLock&&document.exitPointerLock();if(G.score>G.best){G.best=G.score;store.set('t44-best',G.best);}
  $('ow').textContent=Math.max(0,G.wave-1);$('ok').textContent=G.kills;$('os').textContent=G.score;$('ob').textContent='Best score: '+G.best;
  setTimeout(()=>{if(G.state!=='dead')return;G.dc=null;$('over').style.display='grid';$('hud').style.display='none';},3200);}
@@ -1240,7 +1321,7 @@ function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
  if(edge(10))GP.spr=!GP.spr;if(GP.y<.5)GP.spr=false;
  const map={0:'Space',1:'KeyC',2:'KeyR',4:'KeyQ',5:'KeyG',8:'KeyF',12:'Digit3',13:'Digit4',14:'Digit5',15:'Digit6'};
  for(const i in map){if(edge(+i))gkey(map[i],true);if(!nowB[i]&&pr[i])gkey(map[i],false);}
- if(edge(3))switchTo((cur+1)%2);if(edge(11))melee();
+ if(edge(3))switchTo((cur+1)%2);if(edge(8))toggleMask();if(edge(11))melee();
  if(edge(9)){G.state='pause';trig=false;$('pause').style.display='grid';}
  GP.prev=nowB;}
 
@@ -1380,7 +1461,7 @@ if(TOUCH){document.body.classList.add('touch');noLock=true;
  const tc=$('tc'),base=$('tcb'),knob=$('tck');
  const key=(code,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}));
  const tap=code=>{key(code,true);setTimeout(()=>key(code,false),140);};
- const act={reload:()=>tap('KeyR'),jump:()=>tap('Space'),crouch:()=>tap('KeyC'),frag:()=>tap('KeyG'),alt:()=>tap('KeyQ'),swap:()=>switchTo((cur+1)%2),use:()=>{if(G.nearWire)G.cutTouch=1.8;else tap('KeyF');},melee:()=>melee(),recon:()=>callRecon(),arty:()=>callArt(),sup:()=>callSupply(),air:()=>callAir(),
+ const act={reload:()=>tap('KeyR'),jump:()=>tap('Space'),crouch:()=>tap('KeyC'),frag:()=>tap('KeyG'),alt:()=>tap('KeyQ'),swap:()=>switchTo((cur+1)%2),use:()=>{if(G.nearWire)G.cutTouch=1.8;else tap('KeyF');},melee:()=>melee(),mask:()=>toggleMask(),recon:()=>callRecon(),arty:()=>callArt(),sup:()=>callSupply(),air:()=>callAir(),
   aim:b=>{ads=!ads;b.classList.toggle('on',ads);},pause:()=>{if(G.state==='play'){G.state='pause';trig=false;$('pause').style.display='grid';}}};
  const stickR=55;
  tc.addEventListener('touchstart',e=>{if(G.state!=='play')return;e.preventDefault();
@@ -1413,7 +1494,7 @@ addEventListener('keydown',e=>{if(document.activeElement===$('chatin')){if(e.cod
  if(e.code==='KeyR')startReload();
  if(e.code==='KeyE')melee();if(e.code==='Digit3')callRecon();if(e.code==='Digit4')callArt();if(e.code==='Digit5')callSupply();if(e.code==='Digit6')callAir();
  if(e.code==='Digit1')switchTo(0);if(e.code==='Digit2')switchTo(1);
- if(e.code==='KeyG')playerThrow('frag');if(e.code==='KeyQ')playerThrow(G.eq.sat?'sat':G.eq.at?'at':'smoke');
+ if(e.code==='KeyG')playerThrow('frag');if(e.code==='KeyH')toggleMask();if(e.code==='KeyQ')playerThrow(G.eq.sat?'sat':G.eq.at?'at':'smoke');
  if(e.code==='KeyC'||e.code==='ControlLeft')P.crouch=!P.crouch;
  if(e.code==='KeyF'&&P.mg)dismountMG();else if(e.code==='KeyF'&&nearMG()&&P.p.distanceTo(SUP)>=2.6)mountMG(nearMG());else if(e.code==='KeyF'&&G.supT<=0&&P.p.distanceTo(SUP)<2.6){for(const w of WS){w.reserve=Math.max(w.reserve,Math.round(w.res*G.eq.am));w.cur=w.mag;}G.frag=Math.max(G.frag,G.eq.frag);G.smoke=Math.max(G.smoke,G.eq.smoke);G.at=Math.max(G.at,G.eq.at||0);G.sat=Math.max(G.sat||0,G.eq.sat||0);G.supT=40;pop('Resupplied','Full ammo and grenades');SND.reload(.8);}});
 addEventListener('keyup',e=>{K[e.code]=false;if(e.code.startsWith('Alt'))e.preventDefault();});
@@ -1428,7 +1509,7 @@ addEventListener('wheel',ev=>{if(G.state==='play')switchTo((cur+1)%2);},{passive
 /* ---------- update ---------- */
 function update(dt){
  if(MP.on){updRemote(dt);if(MP.dead>0){MP.dead-=dt;cam.position.y+=(P.p.y+.5-cam.position.y)*Math.min(1,dt*3);cam.rotation.z=Math.min(.5,cam.rotation.z+dt*.4);updNades(dt);mpPublish();hud(dt);$('blood').style.opacity=.7;if(MP.dead<=0)mpSpawn();return;}}
- if(melT>0)melT-=dt;updStreaks(dt);updFlares(dt);updAttack(dt);
+ if(melT>0)melT-=dt;updStreaks(dt);updFlares(dt);updAttack(dt);updB7(dt);
  const w=W();
  const fw=new V(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),rt=new V(Math.cos(P.yaw),0,-Math.sin(P.yaw));
  const iz=clamp((K.KeyW?1:0)-(K.KeyS?1:0)+TC.y+GP.y,-1,1),ix=clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TC.x+GP.x,-1,1);
