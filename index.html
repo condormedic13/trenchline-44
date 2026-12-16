@@ -1439,10 +1439,12 @@ $('sens').oninput=e=>{sens=+e.target.value;store.set('t44-sens',sens);};
 const FB_SITE='https://trenchline-44-mu.vercel.app';
 async function sendFb(t,info){const m=(t.value||'').trim();if(m.length<2){t.focus();return;}
  const meta={mode:String(LO.m||'solo'),device:(TOUCH?'Touch':'Desktop')+' '+innerWidth+'x'+innerHeight};
- if(/(^|\.)vercel\.app$/.test(location.hostname)){if(info)info.textContent='Sending…';
-  try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:m,name:LO.nick||'',...meta})});const d=await r.json();if(!d.ok)throw 0;t.value='';if(info)info.innerHTML='Thanks! Sent. <a href="/feedback" target="_blank" rel="noopener">See all feedback</a>';else pop('Feedback sent','Thanks!');}
-  catch(e){if(info)info.textContent='Could not send right now. Try again later.';else pop('Could not send','Try again later');}return;}
- window.open(FB_SITE+'/feedback?msg='+encodeURIComponent(m)+'&mode='+encodeURIComponent(meta.mode)+'&device='+encodeURIComponent(meta.device),'_blank','noopener');t.value='';if(info)info.textContent='Opened the feedback page in a new tab. Press Send there.';else pop('Feedback page opened','Press Send there');}
+ const onSite=/(^|\.)vercel\.app$/.test(location.hostname);
+ {if(info)info.textContent='Sending…';
+  try{const r=await fetch(onSite?'/api/feedback':FB_SITE+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:m,name:LO.nick||'',...meta})});const d=await r.json();if(!d.ok)throw 0;t.value='';if(info)info.innerHTML='Thanks! Sent. <a href="'+FB_SITE+'/feedback" target="_blank" rel="noopener">See all feedback</a>';else pop('Feedback sent','Thanks!');return;}
+  catch(e){if(onSite){if(info)info.textContent='Could not send right now. Try again later.';else pop('Could not send','Try again later');return;}}}
+ const u=FB_SITE+'/feedback?msg='+encodeURIComponent(m)+'&mode='+encodeURIComponent(meta.mode)+'&device='+encodeURIComponent(meta.device);
+ if(info){info.innerHTML='Could not send from here. <a href="'+u+'" target="_blank" rel="noopener">Open the feedback page</a> and press Send there.';}else{window.open(u,'_blank','noopener');pop('Feedback page opened','Press Send there');}}
 $('fbs').onclick=()=>sendFb($('fbt'),$('fbi'));$('fbs2').onclick=()=>sendFb($('fbt2'),null);
 $('rgo').onclick=useRoom;$('prest').onclick=doPrestige;$('tbedit').onclick=()=>editTB(true);$('tbdone').onclick=()=>editTB(false);$('tbreset').onclick=resetTB;applyTB();$('rcode').value=ROOMCODE;$('rinfo').textContent=ROOMCODE?`You're in private room "${ROOMCODE}". Friends join by entering the same code, or by opening this exact link.`:'Pick any code and share it with friends to play only with them.';if(NET!=='p2p')$('roombox').style.display='none';
 let VOL=store.get('t44-vol',1),FOV=store.get('t44-fov',72),GFX=store.get('t44-gfx',LOWGFX?'low':'high'),SHOWFPS=store.get('t44-fps',false);
