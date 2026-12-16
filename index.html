@@ -146,7 +146,7 @@ h1 span{color:var(--acc)}
         <b>Space</b><span>Jump · at a trench wall, climb out</span>
         <b>C</b><span>Crouch below the parapet</span>
         <b>R</b><span>Reload</span>
-        <b>1 / 2 / 3 · Wheel</b><span>Primary · Sidearm · Rocket launcher</span>
+        <b>1 / 2 · Wheel</b><span>Primary · Sidearm (pistol or RPG)</span>
         <b>G / Q</b><span>Frag grenade · Smoke or AT grenade</span>
         <b>F</b><span>Resupply at the ammo crate in the trench</span>
       </div>
@@ -438,6 +438,7 @@ const BAZ={id:'bazooka',name:'RPG',cls:'Rocket launcher',model:'rpg',mag:1,res:4
 const SIDE=[
  {id:'colt',name:'Hi-Power',cls:'Pistol · 13 rounds',model:'bhp',mag:13,res:52,rate:.12,auto:0,dmg:42,head:2.5,spread:.035,ads:.008,kick:.035,reload:1.6,fov:62,mob:1.15,snd:'pistol',b:{pistol:1}},
  {id:'revolver',name:'Revolver',cls:'Six-shot · hits hard',mag:6,res:30,rate:.32,auto:0,dmg:68,head:2.5,spread:.03,ads:.005,kick:.06,reload:2.4,fov:60,mob:1.15,snd:'rifle2',b:{pistol:1,rev:1}}];
+SIDE.push({...BAZ,cls:'Rocket launcher · 1 shot',res:4});
 const EQUIP=[
  {id:'frag',name:'Frag grenades',cls:'6 frags',d:'Six fragmentation grenades. Three-second fuse, lethal within about 5 metres. Ideal for clearing a trench bay.',frag:6,smoke:0,am:1},
  {id:'smoke',name:'Frags + Smoke',cls:'4 frags · 3 smoke',d:'Four frags and three smoke grenades. Enemy riflemen cannot see through the smoke screen.',frag:4,smoke:3,am:1},
@@ -869,7 +870,7 @@ function updRockets(dt){
 /* ---------- game flow ---------- */
 function buildLoadout(){const p=PRIM.find(x=>x.id===LO.p)||PRIM[0],s=SIDE.find(x=>x.id===LO.s)||SIDE[0],e=EQUIP.find(x=>x.id===LO.e)||EQUIP[0];
  for(const v of Object.values(vmCache))v.g.visible=false;
- WS=[p,s,BAZ].map(w=>({...w,cur:w.mag,reserve:w.res*e.am,resMax:w.res*e.am*1.5}));G.frag=e.frag;G.smoke=e.smoke;G.at=e.at||0;G.eq=e;cur=0;vmFor(WS[0]).g.visible=true;vmFor(WS[1]);vmFor(WS[2]);}
+ WS=[p,s].map(w=>({...w,cur:w.mag,reserve:w.res*e.am,resMax:w.res*e.am*1.5}));G.frag=e.frag;G.smoke=e.smoke;G.at=e.at||0;G.eq=e;cur=0;vmFor(WS[0]).g.visible=true;vmFor(WS[1]);}
 function reset(){
  for(const k of rockets)scene.remove(k.m);rockets.length=0;for(const a of AL)scene.remove(a.g);AL.length=0;for(const e of E)scene.remove(e.g);E.length=0;for(const t of tanks){scene.remove(t.g);stopTankSnd(t);const ci=cols.indexOf(t.col);if(ci>=0)cols.splice(ci,1);}tanks.length=0;hitM.length=0;for(const n of nades)scene.remove(n.m);nades.length=0;smokes.length=0;shells.length=0;for(const p of picks)scene.remove(p.g);picks.length=0;
  const sp=frontPts[9];P.p.set(sp[0],th(sp[0],sp[1]),sp[1]);P.v.set(0,0,0);P.yaw=0;P.pitch=0;P.hp=100;P.crouch=false;P.lastHit=9;P.climb=null;P.cy=null;
@@ -910,7 +911,7 @@ renderMenu();
 addEventListener('keydown',e=>{if(G.state!=='play')return;K[e.code]=true;
  if(['Space','Tab','AltLeft','AltRight'].includes(e.code))e.preventDefault();
  if(e.code==='KeyR')startReload();
- if(e.code==='Digit1')switchTo(0);if(e.code==='Digit2')switchTo(1);if(e.code==='Digit3')switchTo(2);
+ if(e.code==='Digit1')switchTo(0);if(e.code==='Digit2')switchTo(1);
  if(e.code==='KeyG')playerThrow('frag');if(e.code==='KeyQ')playerThrow(G.eq.at?'at':'smoke');
  if(e.code==='KeyC'||e.code==='ControlLeft')P.crouch=!P.crouch;
  if(e.code==='KeyF'&&G.supT<=0&&P.p.distanceTo(SUP)<2.6){for(const w of WS){w.reserve=Math.max(w.reserve,Math.round(w.res*G.eq.am));w.cur=w.mag;}G.frag=Math.max(G.frag,G.eq.frag);G.smoke=Math.max(G.smoke,G.eq.smoke);G.at=Math.max(G.at,G.eq.at||0);G.supT=40;pop('Resupplied','Full ammo and grenades');SND.reload(.8);}});
@@ -921,7 +922,7 @@ cv.addEventListener('mousedown',e=>{if(G.state!=='play')return;if(!locked&&!noLo
 addEventListener('mouseup',e=>{if(e.button===0)trig=false;if(e.button===2)ads=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(G.state!=='play'||!(locked||noLock)||Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;const s=.0022*sens*(adsT>.5?(W().scope?.25:.6):1);P.yaw-=e.movementX*s;P.pitch=clamp(P.pitch-e.movementY*s,-1.5,1.5);swayX-=e.movementX*.00025;swayY+=e.movementY*.00025;});
-addEventListener('wheel',ev=>{if(G.state==='play')switchTo((cur+(ev&&ev.deltaY<0?2:1))%3);},{passive:true});
+addEventListener('wheel',ev=>{if(G.state==='play')switchTo((cur+1)%2);},{passive:true});
 
 /* ---------- update ---------- */
 function update(dt){
@@ -990,7 +991,7 @@ function hud(dt){
  const w=W();$('mg').textContent=w.cur;$('rs').textContent=w.reserve;$('wn').textContent=w.name+(reloading>0?' · reloading':'');
  $('ammo').classList.toggle('low',w.cur<=Math.ceil(w.mag/4));
  $('eq').textContent=`Frag ×${G.frag}`+(G.eq.smoke?`   Smoke ×${G.smoke}`:'')+(G.eq.at?`   AT ×${G.at}`:'');
- $('sw').textContent=`1 ${WS[0].name}   2 ${WS[1].name}   3 ${WS[2].name} (${WS[2].cur+WS[2].reserve})`;
+ $('sw').textContent=`1 ${WS[0].name}   2 ${WS[1].name}`+(WS[1].rocket?` (${WS[1].cur+WS[1].reserve})`:'');
  $('sc').textContent=G.score;$('wv').textContent='Wave '+Math.max(1,G.wave)+(G.inter>0&&G.wave>0?` · next in ${Math.ceil(G.inter)}s`:G.wave>0?` · ${G.toSpawn+G.alive+(G.tankN||0)} left`:'');$('kl').textContent=G.kills;
  const intr=inTrench(P.p.x,P.p.z,P.p.y),exposed=!intr||(P.p.y+P.eye>base(P.p.x,P.p.z)+.35);
  $('stance').textContent=!intr?'Over the top · exposed':exposed?'On the fire step · exposed':'In cover below the parapet';
