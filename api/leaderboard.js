@@ -2,7 +2,7 @@
 // details, so listing the store returns the whole board in one request, already in score order.
 const { put, list } = require('@vercel/blob');
 
-const MODES = ['solo', 'atk', 'surv', 'hc', 'snp', 'camp', 'coop'];
+const MODES = ['solo', 'og', 'atk', 'surv', 'hc', 'snp', 'camp', 'coop'];
 const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient'];
 const cors = (res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

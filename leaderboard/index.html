@@ -20,7 +20,7 @@ td.r,th.r{text-align:right}tr:first-child td{color:var(--acc);font-weight:700}
 </main>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MODE={solo:'Solo',atk:'Attack',surv:'Survival',hc:'Hardcore',snp:'Sniper only',camp:'Campaign',coop:'Co-op'},MAP={front:'Western Front',winter:'Winter Line',village:'Ruined Village',forest:'Forest',beach:'Beachhead',salient:'The Salient'};
+const MODE={solo:'Solo',og:'OG Trenches',atk:'Attack',surv:'Survival',hc:'Hardcore',snp:'Sniper only',camp:'Campaign',coop:'Co-op'},MAP={front:'Western Front',winter:'Winter Line',village:'Ruined Village',forest:'Forest',beach:'Beachhead',salient:'The Salient'};
 fetch('/api/leaderboard',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;const b=document.getElementById('b');
  b.innerHTML=d.items.length?d.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="r">${x.s}</td><td class="r">${x.w}</td><td class="r">${x.k}</td><td>${MODE[x.m]||''}</td><td>${MAP[x.p]||''}</td></tr>`).join(''):'<tr><td colspan="7">No scores yet. Be the first!</td></tr>';
  document.getElementById('m').textContent=d.total+' scores sent so far';}).catch(()=>{document.getElementById('b').innerHTML='<tr><td colspan="7">The leaderboard could not be loaded right now.</td></tr>';});
