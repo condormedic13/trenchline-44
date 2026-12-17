@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard · Trenchline '44</title>
+<style>
+:root{--bg:#16150f;--card:#22201a;--ink:#e9e3d3;--mut:#a59f8e;--acc:#e8a33d;--line:#3d3a2f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin-bottom:24px}a{color:var(--acc)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+td.r,th.r{text-align:right}tr:first-child td{color:var(--acc);font-weight:700}
+.meta{font-size:13px;color:var(--mut);margin-top:12px}
+</style></head><body><main>
+<h1>Trenchline <span>'44</span> leaderboard</h1>
+<div class="sub">The top 100 scores sent from the game. <a href="/">Play the game</a></div>
+<table><thead><tr><th>#</th><th>Name</th><th class="r">Score</th><th class="r">Wave</th><th class="r">Kills</th><th>Mode</th><th>Map</th></tr></thead><tbody id="b"><tr><td colspan="7">Loading…</td></tr></tbody></table>
+<div class="meta" id="m"></div>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODE={solo:'Solo',atk:'Attack',surv:'Survival',hc:'Hardcore',snp:'Sniper only',camp:'Campaign',coop:'Co-op'},MAP={front:'Western Front',winter:'Winter Line',village:'Ruined Village',forest:'Forest',beach:'Beachhead',salient:'The Salient'};
+fetch('/api/leaderboard',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;const b=document.getElementById('b');
+ b.innerHTML=d.items.length?d.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="r">${x.s}</td><td class="r">${x.w}</td><td class="r">${x.k}</td><td>${MODE[x.m]||''}</td><td>${MAP[x.p]||''}</td></tr>`).join(''):'<tr><td colspan="7">No scores yet. Be the first!</td></tr>';
+ document.getElementById('m').textContent=d.total+' scores sent so far';}).catch(()=>{document.getElementById('b').innerHTML='<tr><td colspan="7">The leaderboard could not be loaded right now.</td></tr>';});
+</script>
+</body></html>
