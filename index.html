@@ -322,7 +322,7 @@ const artL=new R.PointLight(0xffa050,0,60,2);scene.add(artL);
 const MAPS=[{id:'front',name:'Western Front',cls:'Mud, craters and dead trees'},{id:'winter',name:'Winter Line',cls:'Snow-covered trenches'},{id:'village',name:'Ruined Village',cls:'Wrecked houses in no man\'s land'},{id:'forest',name:'Forest',cls:'Woods give cover to both sides'},{id:'beach',name:'Beachhead',cls:'Dunes above the sea · landing craft'},{id:'salient',name:'The Salient',cls:'Bigger map · three trench lines'},{id:'normandy',name:'Normandy · Omaha Beach',cls:'Tidal flat, shingle bank, bluffs and draws'}];
 const MAPID=(()=>{const h=(/[#&]map=([a-z]+)/.exec(location.hash)||[])[1],m=h||store.get('t44-lo',{}).map||'front';return MAPS.some(x=>x.id===m)?m:'front';})();
 let MPV=MAPID==='front'?1:'m-'+MAPID+'-tdm';
-const NORM=MAPID==='normandy',WATY=-7.7,NBOATS=[{x:-58,z:-47},{x:-22,z:-48},{x:12,z:-46},{x:50,z:-48}],DRAWS=[-60,38],NCAS=[];
+const NORM=MAPID==='normandy',WATY=-30.65,BLUFF=30,NBOATS=[{x:-58,z:-71},{x:-22,z:-72},{x:12,z:-70},{x:50,z:-72}],DRAWS=[-60,38],NCAS=[];
 const MPAL={front:['#6b5d48',['#4b4033','#857358','#5a4c3a','#3c3328','#6f6a4a'],0x5d5242],winter:['#d6dade',['#b4bcc4','#eef1f4','#c6ccd2','#9c968a','#e4e8eb'],0xc9ced3],village:['#6a6150',['#4d453a','#857a64','#5c5446','#3e382f','#7a7262'],0x5f5747],forest:['#56523a',['#3d3f2c','#6b6849','#4b4934','#35372a','#5d6440'],0x4f5038],beach:['#c4ad82',['#ab9670','#d6c398','#bca57a','#9c875f','#cfbb8e'],0xbca57c],salient:['#6b5d48',['#4b4033','#857358','#5a4c3a','#3c3328','#6f6a4a'],0x5d5242],normandy:['#c4ad82',['#ab9670','#d6c398','#bca57a','#9c875f','#cfbb8e'],0xbca57c]}[MAPID];
 /* ---------- textures ---------- */
 function mkTex(s,draw,srgb=true){const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');draw(g,s);const t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;if(srgb)t.encoding=R.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t;}
@@ -361,9 +361,9 @@ for(let i=0,n=0;i<300&&n<16;i++){const x=rnd(-92,92),z=rnd(6,58),r=rnd(1.5,3);if
 const base0=(x,z)=>Math.sin(x*.045)*.35+Math.sin(z*.06+1)*.3+Math.sin((x+z)*.11)*.12;
 const base=MAPID==='beach'?(x,z)=>base0(x,z)-clamp((z-34)*.18,0,4):NORM?omahaH:base0;
 function omahaH(x,z){let w=0;for(const d of DRAWS)w=Math.max(w,Math.exp(-(((x-d)/8)**2)));
- const zT=-6+4*w,zB=-16-7*w,t=clamp((zT-z)/(zT-zB),0,1),cliff=-7*t*t*(3-2*t);
+ const zT=-6+4*w,zB=-40-12*w,t=clamp((zT-z)/(zT-zB),0,1),cliff=-BLUFF*(t*.55+t*t*(3-2*t)*.45)+Math.sin(x*.21+z*.17)*.6*t*(1-t)*4;
  if(z>=zB)return base0(x,z)*(z>zT?.5:.25)+cliff;
- return -7+base0(x,z)*.12+1.05*(1-w)*Math.exp(-(((z+18)/1.3)**2))-Math.max(0,-20-z)*.035-Math.max(0,-36-z)*.12;}
+ return -BLUFF+base0(x,z)*.12+1.05*(1-w)*Math.exp(-(((z+44)/1.3)**2))-Math.max(0,-46-z)*.035-Math.max(0,-62-z)*.12;}
 function trenchD(x,z){let m=99;for(const s of segs){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+s.dx*t-x,ez=s.az+s.dz*t-z,d=ex*ex+ez*ez;if(d<m)m=d;}return Math.sqrt(m);}
 const BUNK=[{x:-20,z:10},{x:24,z:10}];for(const k of BUNK)k.h=base(k.x,k.z);
 function rawH(x,z){for(const k of BUNK)if(Math.abs(x-k.x)<3.6&&Math.abs(z-k.z)<3)return k.h;const b=base(x,z),d=trenchD(x,z);
@@ -382,7 +382,7 @@ function th(x,z){const fx=(x-TX0)/TS,fz=(z-TZ0)/TS;if(fx<0||fz<0||fx>=TW-1||fz>=
  const m=new R.Mesh(g,M.mud);m.receiveShadow=true;m.castShadow=true;scene.add(m);
  const om=new R.MeshLambertMaterial({color:new R.Color(MPAL[2]).convertSRGBToLinear()}),X0=TX0+.5,X1=TX0+(TW-1)*TS-.5,Z0=TZ0+.5,Z1=TZ0+(TH-1)*TS-.5,F=450;
  const Z1b=MAPID==='beach'?40:Z1,Z0b=NORM?-6:Z0;for(const[x0,x1,z0,z1]of[...(NORM?[]:[[-F,F,-F,Z0]]),...(MAPID==='beach'?[]:[[-F,F,Z1,F]]),[-F,X0,Z0b,Z1b],[X1,F,Z0b,Z1b]]){const o=new R.Mesh(new R.PlaneGeometry(x1-x0,z1-z0),om);o.rotation.x=-Math.PI/2;o.position.set((x0+x1)/2,-.35,(z0+z1)/2);scene.add(o);}
- if(NORM)for(const[x0,x1]of[[-F,X0],[X1,F]]){const o=new R.Mesh(new R.PlaneGeometry(x1-x0,40),om);o.rotation.x=-Math.PI/2;o.position.set((x0+x1)/2,-7.2,-26);scene.add(o);}}
+ if(NORM)for(const[x0,x1]of[[-F,X0],[X1,F]]){const o=new R.Mesh(new R.PlaneGeometry(x1-x0,64),om);o.rotation.x=-Math.PI/2;o.position.set((x0+x1)/2,-30.5,-38);scene.add(o);}}
 function tHit(o,d,max){let t=.15;while(t<max){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<th(x,z))return t;t+=t<15?.15:t<60?.3:.6;}return -1;}
 
 /* ---------- props ---------- */
@@ -417,10 +417,10 @@ wireLine(-92,92,-11,1.2);wireLine(-92,92,-17,1.5);wireLine(-92,92,-66,1.5);wireL
 function deadTree(x,z){const h=rnd(3,8),y=th(x,z)-.2;const t=new R.Mesh(new R.CylinderGeometry(.1,.3,h,6),M.bark);t.position.set(x,y+h/2,z);t.rotation.set(rnd(-.15,.15),0,rnd(-.15,.15));t.castShadow=true;scene.add(t);solids.push(t);cols.push({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,y0:y,y1:y+h});
  for(let i=0;i<(rnd(1,4)|0);i++){const l=rnd(1,2.5),b=new R.Mesh(new R.CylinderGeometry(.04,.09,l,5),M.bark);b.position.set(x,y+h*rnd(.5,.9),z);b.rotation.set(rnd(-1.2,1.2),rnd(0,6),rnd(.6,1.2));b.translateY(l/2);b.castShadow=true;scene.add(b);}}
 for(let i=0,n=0;i<300&&n<22;i++){const x=rnd(-90,90),z=rnd(NORM?4:-100,55);if(!nearTrench(x,z,3)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r)){deadTree(x,z);n++;}}
-{const tx=24,tz=NORM?-27:-40,y=th(tx,tz)-.4;box(3.4,1.7,6.2,M.metal,tx,y,tz,{col:true,shot:true,map:'rgba(90,95,85,1)'});for(const s of[-1,1])box(.7,1,6.6,M.char,tx+s*2,y,tz,{});
+{const tx=24,tz=NORM?-52:-40,y=th(tx,tz)-.4;box(3.4,1.7,6.2,M.metal,tx,y,tz,{col:true,shot:true,map:'rgba(90,95,85,1)'});for(const s of[-1,1])box(.7,1,6.6,M.char,tx+s*2,y,tz,{});
  box(2.4,1,2.6,M.metal,tx,y+1.7,tz+.4,{ry:.6,shot:true});const b=new R.Mesh(new R.CylinderGeometry(.09,.11,3.2,8),M.metal);b.rotation.set(Math.PI/2-.25,0,.6);b.position.set(tx+.9,y+2.5,tz+2);scene.add(b);fires.push({p:new V(tx,y+2.4,tz)});}
 if(!NORM){const x=-34,z=-44,y=th(x,z)-.2;box(7,2.6,.6,M.stone,x,y,z,{col:true,shot:true,map:'rgba(150,140,120,1)',des:260});box(.6,1.8,4,M.stone,x-3.2,y,z+2.2,{col:true,shot:true,map:'rgba(150,140,120,1)',des:220});box(3,1.2,.6,M.stone,x+5,y,z+.5,{col:true,shot:true,map:'rgba(150,140,120,1)',des:180});}
-{const x=-62,z=-30,y=th(x,z)-.3;box(2.3,1.3,5,M.char,x,y,z,{col:true,shot:true,map:'rgba(60,55,45,1)'});fires.push({p:new V(x,y+1.4,z+1)});}
+{const x=-62,z=NORM?-54:-30,y=th(x,z)-.3;box(2.3,1.3,5,M.char,x,y,z,{col:true,shot:true,map:'rgba(60,55,45,1)'});fires.push({p:new V(x,y+1.4,z+1)});}
 const frontPts=lines.front[0];
 const SUP=new V(),SUPS=[SUP];function supD(){let d=1e9;for(const q of SUPS)d=Math.min(d,P.p.distanceTo(q));return d;}
 {const[fx,fz]=frontPts[10];const y=th(fx,fz);box(1.1,.7,.7,M.wood,fx+1.4,y,fz,{col:true,shot:true,map:'#e8a33d'});box(.9,.5,.6,M.wood,fx+1.4,y+.7,fz,{col:true,shot:true});SUP.set(fx+.3,y,fz);}
@@ -1317,21 +1317,26 @@ if(MAPID==='beach'){const wm=new R.MeshLambertMaterial({color:new R.Color(0x3e5f
  for(let i=0,c=0;i<600&&c<22;i++){const x=rnd(-88,88),z=rnd(-62,-22);if(!freeAt(x,z,1))continue;hedge(x,z);c++;}
  for(const x of[-42,6,50]){const z=rnd(47,53),ry=rnd(-.25,.25);box(4,1.9,9,M.metal,x,-1.6,z,{ry});box(3.6,.18,2.8,M.metal,x+Math.sin(ry)*-5.6,-1.2,z-5.6*Math.cos(ry),{ry,rx:.45});box(3.4,.5,1.2,M.dark,x,.3,z+4,{ry});}
  for(let i=0;i<30;i++){const x=rnd(-100,100),z=rnd(40,44);const p=new R.Mesh(new R.PlaneGeometry(rnd(3,8),.6),new R.MeshBasicMaterial({color:0xe6eef0,transparent:true,opacity:.35}));p.rotation.x=-Math.PI/2;p.position.set(x,-1.02,z);scene.add(p);}}
-if(NORM){const wm=new R.MeshLambertMaterial({color:new R.Color(0x3e5f68).convertSRGBToLinear(),transparent:true,opacity:.96});const w=new R.Mesh(new R.PlaneGeometry(900,420),wm);w.rotation.x=-Math.PI/2;w.position.set(0,WATY,-247);scene.add(w);MAPOBJ.push(w);
- for(let i=0;i<34;i++){const x=rnd(-100,100),z=rnd(-41,-36);const f=new R.Mesh(new R.PlaneGeometry(rnd(3,9),.6),new R.MeshBasicMaterial({color:0xe6eef0,transparent:true,opacity:.35}));f.rotation.x=-Math.PI/2;f.position.set(x,WATY+.03,z);scene.add(f);}
+if(NORM){const wm=new R.MeshLambertMaterial({color:new R.Color(0x3e5f68).convertSRGBToLinear(),transparent:true,opacity:.96});const w=new R.Mesh(new R.PlaneGeometry(900,420),wm);w.rotation.x=-Math.PI/2;w.position.set(0,WATY,-272);scene.add(w);MAPOBJ.push(w);
+ for(let i=0;i<34;i++){const x=rnd(-100,100),z=rnd(-66,-61);const f=new R.Mesh(new R.PlaneGeometry(rnd(3,9),.6),new R.MeshBasicMaterial({color:0xe6eef0,transparent:true,opacity:.35}));f.rotation.x=-Math.PI/2;f.position.set(x,WATY+.03,z);scene.add(f);}
  const hedge=(x,z)=>{const y=th(x,z)+.55;for(const[rx,rz,ry]of[[0,.8,0],[0,-.8,0],[.8,0,Math.PI/2]])box(.16,2.1,.16,M.metal,x,y-1.05,z,{rx,rz,ry,shot:true});rects.push({x,z,w:1.4,d:1.4,c:'rgba(60,60,58,1)'});};
  // obstacle belts, sea to shore: Belgian gates, log ramps with mines, hedgehogs
- for(let x=-88;x<=88;x+=rnd(14,20)){const z=rnd(-41,-38),y=th(x,z);box(2.8,.18,.18,M.metal,x,y+2.3,z);box(2.8,.18,.18,M.metal,x,y+.15,z);for(const sx of[-1.3,0,1.3])box(.18,2.5,.18,M.metal,x+sx,y,z);box(.14,2.6,.14,M.metal,x,y+.1,z+.9,{rx:-.6});rects.push({x,z,w:3,d:1,c:'rgba(60,60,58,1)'});}
- for(let x=-90;x<=90;x+=rnd(7,11)){const z=rnd(-35,-31),y=th(x,z);box(.3,4,.3,M.wood,x,y-.2,z,{rx:-.95});box(.22,1.6,.22,M.wood,x,y,z-1.1);const mn=new R.Mesh(new R.CylinderGeometry(.22,.22,.12,10),M.metal);mn.position.set(x,y+2.1,z-1.6);mn.rotation.x=-.95;scene.add(mn);}
- for(let i=0,c=0;i<900&&c<44;i++){const x=rnd(-92,92),z=rnd(-30,-21);if(!freeAt(x,z,1.2))continue;hedge(x,z);c++;}
+ for(let x=-88;x<=88;x+=rnd(14,20)){const z=rnd(-66,-63),y=th(x,z);box(2.8,.18,.18,M.metal,x,y+2.3,z);box(2.8,.18,.18,M.metal,x,y+.15,z);for(const sx of[-1.3,0,1.3])box(.18,2.5,.18,M.metal,x+sx,y,z);box(.14,2.6,.14,M.metal,x,y+.1,z+.9,{rx:-.6});rects.push({x,z,w:3,d:1,c:'rgba(60,60,58,1)'});}
+ for(let x=-90;x<=90;x+=rnd(7,11)){const z=rnd(-60,-56),y=th(x,z);box(.3,4,.3,M.wood,x,y-.2,z,{rx:-.95});box(.22,1.6,.22,M.wood,x,y,z-1.1);const mn=new R.Mesh(new R.CylinderGeometry(.22,.22,.12,10),M.metal);mn.position.set(x,y+2.1,z-1.6);mn.rotation.x=-.95;scene.add(mn);}
+ for(let i=0,c=0;i<900&&c<44;i++){const x=rnd(-92,92),z=rnd(-55,-47);if(!freeAt(x,z,1.2))continue;hedge(x,z);c++;}
  // shingle bank: rounded stones piled at the high-water line
  {const n=900,sm=new R.InstancedMesh(new R.DodecahedronGeometry(.22,0),new R.MeshLambertMaterial({color:new R.Color(0x8c8a84).convertSRGBToLinear()}),n),o=new R.Object3D();
-  for(let i=0;i<n;i++){const x=rnd(-95,95),z=-18+rnd(-1.6,1.6);let w=0;for(const d of DRAWS)w=Math.max(w,Math.exp(-(((x-d)/8)**2)));if(w>.6){o.position.set(0,-50,0);}else o.position.set(x,th(x,z)-.05,z);o.rotation.set(rnd(0,6),rnd(0,6),0);o.scale.setScalar(rnd(.6,1.5));o.updateMatrix();sm.setMatrixAt(i,o.matrix);}
+  for(let i=0;i<n;i++){const x=rnd(-95,95),z=-44+rnd(-1.6,1.6);let w=0;for(const d of DRAWS)w=Math.max(w,Math.exp(-(((x-d)/8)**2)));if(w>.6){o.position.set(0,-50,0);}else o.position.set(x,th(x,z)-.05,z);o.rotation.set(rnd(0,6),rnd(0,6),0);o.scale.setScalar(rnd(.6,1.5));o.updateMatrix();sm.setMatrixAt(i,o.matrix);}
   scene.add(sm);MAPOBJ.push(sm);}
+ // beach grass and scrub covering the bluff
+ {const n=4200,gm=new R.InstancedMesh(new R.ConeGeometry(.14,.75,4),new R.MeshLambertMaterial({color:new R.Color(0x6d6c3c).convertSRGBToLinear()}),n),o=new R.Object3D();let c=0;
+  for(let i=0;i<n*3&&c<n;i++){const x=rnd(-100,100),z=rnd(-44,-4);let w=0;for(const d of DRAWS)w=Math.max(w,Math.exp(-(((x-d)/8)**2)));const zT=-6+4*w,zB=-40-12*w;if(z>zT+2||z<zB+1||nearTrench(x,z,1.5))continue;
+   o.position.set(x,th(x,z)+.2,z);o.rotation.set(rnd(-.3,.3),rnd(0,6),rnd(-.3,.3));o.scale.set(rnd(.6,1.3),rnd(.6,1.6),rnd(.6,1.3));o.updateMatrix();gm.setMatrixAt(c++,o.matrix);}
+  gm.count=c;scene.add(gm);MAPOBJ.push(gm);}
  // timber sea wall along the western sector
- for(let x=-92;x<-22;x+=4){if(DRAWS.some(d=>Math.abs(x+2-d)<9))continue;const z=-16.6;box(4,1.4,.35,M.wood,x+2,th(x+2,z)-.2,z,{col:true,shot:true,map:'rgba(90,70,45,1)',des:200});}
+ for(let x=-92;x<-22;x+=4){if(DRAWS.some(d=>Math.abs(x+2-d)<9))continue;const z=-42.6;box(4,1.4,.35,M.wood,x+2,th(x+2,z)-.2,z,{col:true,shot:true,map:'rgba(90,70,45,1)',des:200});}
  // concrete casemates at the mouths of the draws, slits facing the beach
- for(const d of DRAWS)for(const sx of[-1,1]){const x=d+sx*13,z=-17,h=th(x,z),o={col:true,shot:true,map:'rgba(150,145,135,1)'};
+ for(const d of DRAWS)for(const sx of[-1,1]){const x=d+sx*13,z=-41.5,h=th(x,z),o={col:true,shot:true,map:'rgba(150,145,135,1)'};
   box(5,1.2,.6,M.stone,x,h,z-1.6,o);box(5,.7,.6,M.stone,x,h+1.75,z-1.6,o);for(const q of[-1,1])box(.6,2.5,3.8,M.stone,x+q*2.2,h,z,o);box(5.4,.5,4.4,M.stone,x,h+2.45,z,o);box(5,2.5,.4,M.stone,x,h,z+1.7,o);NCAS.push({x,z,h});}
  for(const b of NBOATS){const y=WATY;box(4,1.9,9,M.metal,b.x,y-.55,b.z);box(3.6,.18,2.8,M.metal,b.x,y-.15,b.z+5.6,{rx:-.45});box(3.4,.5,1.2,M.dark,b.x,y+1.35,b.z-4);rects.push({x:b.x,z:b.z,w:4,d:9,c:'rgba(70,74,70,1)'});}}
 if(MAPID==='winter'){hemi.groundColor.set(0x9a9c9e);}
@@ -1351,7 +1356,7 @@ function isClan(cl){const m=cleanTag(LO.clan);return !!m&&cl===m;}
 function hostId(){let h=MP.peer||'';for(const k of MP.rem.keys())if(k<h)h=k;return h;}
 function amHost(){return MP.on&&hostId()===MP.peer;}
 const DOMF=[{n:'A',x:-50,z:-40},{n:'B',x:0,z:-42},{n:'C',x:50,z:-40}];
-const CTFH={A:{x:-10,z:7},X:{x:10,z:NORM?-40:-87}};
+const CTFH={A:{x:-10,z:7},X:{x:10,z:NORM?-52:-87}};
 const SDS=[{n:'A',x:-30},{n:'B',x:30}];for(const s of SDS)s.z=frontZ(s.x)+.2;
 let GS=null,GSP=null,gtObjs=null,holdT=0;
 function newGS(m){const g={m:m||1,v:0,gt:GT(),s:{A:0,X:0},win:'',wt:0};
@@ -2033,7 +2038,7 @@ function update(dt){
   P.v.y-=22*dt;
   const nx=P.p.x+P.v.x*dt;if(th(nx+Math.sign(P.v.x)*.32,P.p.z)<=P.p.y+.66)P.p.x=nx;else P.v.x=0;
   const nzz=P.p.z+P.v.z*dt;if(th(P.p.x,nzz+Math.sign(P.v.z)*.32)<=P.p.y+.66)P.p.z=nzz;else P.v.z=0;
-  collide(P.p,.35,P.p.y,1.7);P.p.x=clamp(P.p.x,-BX,BX);P.p.z=clamp(P.p.z,NORM?-60:BZ0,BZ1);
+  collide(P.p,.35,P.p.y,1.7);P.p.x=clamp(P.p.x,-BX,BX);P.p.z=clamp(P.p.z,NORM?-80:BZ0,BZ1);
   P.p.y+=P.v.y*dt;const g=groundAt(P.p.x,P.p.z,P.p.y);if(P.p.y<=g){P.p.y=g;P.v.y=0;P.ground=true;}else{P.ground=P.p.y-g<.05;if(P.ground)P.p.y=g;}}
  P.eye+=((P.crouch?1.05:1.62)-P.eye)*Math.min(1,dt*10);
  sprintT+=((sprint&&Math.hypot(P.v.x,P.v.z)>5?1:0)-sprintT)*Math.min(1,dt*8);
