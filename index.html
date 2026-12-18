@@ -365,8 +365,8 @@ function omahaH(x,z){let w=0;for(const d of DRAWS)w=Math.max(w,Math.exp(-(((x-d)
  if(z>=zB)return base0(x,z)*(z>zT?.5:.25)+cliff;
  return -BLUFF+base0(x,z)*.12+1.05*(1-w)*Math.exp(-(((z+44)/1.3)**2))-Math.max(0,-46-z)*.035-Math.max(0,-62-z)*.12;}
 function trenchD(x,z){let m=99;for(const s of segs){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+s.dx*t-x,ez=s.az+s.dz*t-z,d=ex*ex+ez*ez;if(d<m)m=d;}return Math.sqrt(m);}
-const BUNK=[{x:-20,z:10},{x:24,z:10}];for(const k of BUNK)k.h=base(k.x,k.z);
-function rawH(x,z){for(const k of BUNK)if(Math.abs(x-k.x)<3.6&&Math.abs(z-k.z)<3)return k.h;const b=base(x,z),d=trenchD(x,z);
+const BUNK=NORM?[{x:-20,z:-8.5},{x:24,z:-8.5}]:[{x:-20,z:10},{x:24,z:10}];for(const k of BUNK)k.h=base(k.x,k.z);
+function rawH(x,z){for(const k of BUNK)if(Math.abs(x-k.x)<3.6&&(NORM?(z>k.z-2.15&&z<k.z+3):Math.abs(z-k.z)<3))return k.h;const b=base(x,z),d=trenchD(x,z);
  if(d<1)return b-1.5;if(d<1.4)return b-.9;if(d<1.55)return b-.9+(d-1.4)/.15*.9;
  let h=b;if(d<3)h+=.3*Math.sin(Math.PI*(d-1.55)/1.45);
  for(const c of craters){const e=Math.hypot(x-c.x,z-c.z);if(e<c.r)h-=c.d*(1-(e/c.r)**2);else if(e<c.r*1.35)h+=c.d*.3*Math.sin(Math.PI*(e-c.r)/(c.r*.35));}
@@ -1253,7 +1253,7 @@ const MUDR=L({map:T.mud});
 function inBunk(p){for(const k of BUNK)if(Math.abs(p.x-k.x)<2.4&&Math.abs(p.z-k.z)<1.8&&p.y<k.h+2.2)return true;return false;}
 for(const k of BUNK){const{x,z,h}=k,o={col:true,shot:true,map:'rgba(150,145,135,1)'};
  box(5.4,.12,4.2,M.stone,x,h-.08,z,{cast:false});
- box(5.4,1.3,.45,M.stone,x,h,z-1.9,o);box(5.4,.65,.45,M.stone,x,h+1.75,z-1.9,o);box(.5,.45,.45,M.stone,x,h+1.3,z-1.9,o);
+ const lw=NORM?.35:1.3;box(5.4,lw,.45,M.stone,x,h,z-1.9,o);box(5.4,.65,.45,M.stone,x,h+1.75,z-1.9,o);box(.5,1.75-lw,.45,M.stone,x,h+lw,z-1.9,o);
  for(const sx of[-1,1])box(.45,2.4,4.2,M.stone,x+sx*2.48,h,z,o);
  for(const sx of[-1,1])box(1.85,2.4,.45,M.stone,x+sx*1.62,h,z+1.9,o);
  box(5.9,.4,4.7,M.stone,x,h+2.4,z,o);box(5.4,.3,4.2,M.sand,x,h+2.8,z,{shot:true,s:2.6});
@@ -1632,12 +1632,12 @@ function addMG(best,sand,bk){
   const tri=new R.Mesh(new R.CylinderGeometry(.03,.03,1.3,5),M.wood);tri.position.set(0,.75,-.85);g.add(tri);
   if(sand)for(let k=-1;k<=1;k++){const sb=new R.Mesh(B(.55,.26,.36),M.sand||M.mud);sb.position.set(k*.55,1.08,-.95);g.add(sb);}
   g.position.copy(best);scene.add(g);MGS.push({g,seat:best,bk:bk?1:0});}
-for(const k of BUNK)addMG(new V(k.x+.6,k.h,k.z-.5),false,1);
+for(const k of BUNK)addMG(new V(k.x+.6,k.h,k.z-(NORM?1.05:.5)),false,1);
 function nearMG(){for(const m of MGS)if(Math.hypot(m.seat.x-P.p.x,m.seat.z-P.p.z)<1.7&&Math.abs(m.seat.y-P.p.y)<1)return m;return null;}
 function mountMG(m){if(P.mg||!m)return;vmFor(WS[cur]).g.visible=false;P.mg=m;reloading=0;ads=false;P.yaw=0;P.pitch=0;vmFor(MGW).g.visible=true;m.g.visible=false;MGW.cur=999;G.mgHeat=0;G.mgLock=0;banner('Mounted MG',TOUCH?'Tap Use to get off':'Press F or Space to get off',2);}
 function dismountMG(){if(!P.mg)return;P.mg.g.visible=true;vmFor(MGW).g.visible=false;P.mg=null;vmFor(WS[cur]).g.visible=true;swT=.3;swTo=-1;}
 function updMG(dt){G.mgHeat=Math.max(0,(G.mgHeat||0)-dt*(G.mgLock>0?.45:.28));if(G.mgLock>0)G.mgLock-=dt;
- if(!P.mg)return;const m=P.mg;P.p.copy(m.seat);P.v.set(0,0,0);P.crouch=false;P.yaw=clamp(P.yaw,-1.05,1.05);P.pitch=clamp(P.pitch,-.35,.3);MGW.cur=999;m.g.rotation.y=P.yaw;
+ if(!P.mg)return;const m=P.mg;P.p.copy(m.seat);P.v.set(0,0,0);P.crouch=false;P.yaw=clamp(P.yaw,-1.05,1.05);P.pitch=clamp(P.pitch,m.bk&&NORM?-.85:-.35,.3);MGW.cur=999;m.g.rotation.y=P.yaw;
  if(K.Space||(MP.on&&MP.dead))dismountMG();}
 
 /* ---------- batch 2: night & flares, attack mode, snipers, death cam, music ---------- */
@@ -1679,7 +1679,7 @@ function setupNormAtk(){G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
  if(!objMark){objMark=new R.Mesh(new R.CylinderGeometry(.35,.35,40,8,1,true),new R.MeshBasicMaterial({color:0xe8a33d,transparent:true,opacity:.28,depthWrite:false,fog:false}));scene.add(objMark);}
  objMark.visible=true;objMark.position.set(best.x,best.y+20,best.z);
  for(let i=0;i<14;i++)spawnDefender();
- for(const k of BUNK){const m=MGS.find(m=>m.bk&&Math.abs(m.seat.x-k.x)<3);spawnMG(k.x+.6,k.z-.5,Math.PI);if(m)m.g.visible=false;}
+ for(const k of BUNK){const m=MGS.find(m=>m.bk&&Math.abs(m.seat.x-k.x)<3);spawnMG(k.x+.6,k.z-1.05,Math.PI);if(m)m.g.visible=false;}
  for(const c of[NCAS[0],NCAS[3]])if(c)spawnMG(c.x,c.z-.7,Math.PI);
  $('obj').innerHTML='<b>Objective</b>Get off the beach and take the bluff trench';banner('D-Day · Omaha Beach','Ramps down! Your squad is with you. Get to the shingle, then up the bluff to the trench (marked in orange)',6);SND.whistleCmd&&SND.whistleCmd();}
 function setupAttack(){if(NORM){setupNormAtk();return;}G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
