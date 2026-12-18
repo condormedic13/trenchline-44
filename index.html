@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}
 body.hc #map,body.hc #comp,body.hc #xh,body.hc #ammo,body.hc #hpw,body.hc #sw,body.hc #stance,body.hc #score,body.hc #obj{display:none!important}
 #arm{font-style:normal;font-size:12px;color:#8fb8e8;margin-left:8px}
-#roombox .rrow{display:flex;gap:8px}#roombox input{flex:1}#rinfo{font-size:12px;color:#bbb;margin-top:4px}
+#roombox .rrow{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}#roombox .rrow button{flex:1}#roombox input{flex:2;min-width:0;text-transform:uppercase;letter-spacing:2px;font-weight:700}#rcur{font-size:13px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.06)}#rcur b{font-size:20px;letter-spacing:4px;color:#f2c14e}#rinfo{font-size:12px;color:#bbb;margin-top:4px}
 #chatlog{position:absolute;left:20px;bottom:150px;width:380px;font-size:14px;display:grid;gap:3px}#chatlog div{background:rgba(0,0,0,.35);padding:3px 8px;transition:opacity .6s}#chatlog b.f{color:#8fd18f}#chatlog b.e{color:#f08a7a}#chatlog b{color:#e8a33d}
 #chatin{display:none;position:absolute;left:20px;bottom:116px;width:380px;pointer-events:auto;background:rgba(0,0,0,.6);color:#fff;border:1px solid #e8a33d;padding:7px 9px;font:inherit}
 .tonly{display:none}body.touch .tonly{display:block}#tbdone{display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#e8a33d;color:#1b1408;border:0;padding:10px 18px;font-weight:700;z-index:5;pointer-events:auto}body.edittb #tc .tb{outline:2px dashed #e8a33d;outline-offset:3px}
@@ -225,7 +225,7 @@ h1 span{color:var(--acc)}
       <h4>Weather</h4><div class="opts" id="oW"></div>
       <h4>Uniform</h4><div class="opts" id="oO"></div>
       <h4>Calling card</h4><div class="opts" id="oC"></div>
-      <div id="mpbox"><h4>Match type</h4><div class="opts" id="oGT"></div><h4>Your profile</h4><div id="prof"></div><input id="nick" maxlength="16" placeholder="Your name" autocomplete="off"><input id="clan" maxlength="4" placeholder="Clan tag (optional, up to 4 letters)" autocomplete="off"><h4>Insignia</h4><div class="opts" id="oAv"></div><h4>Team</h4><div class="opts" id="oT"></div><div id="mpinfo"></div><div id="roombox"><h4>Private room</h4><div class="rrow"><input id="rcode" maxlength="20" placeholder="Room code (blank = public match)" autocomplete="off"><button class="ghost" id="rgo">Use room</button></div><div id="rinfo"></div></div></div>
+      <div id="mpbox"><h4>Match type</h4><div class="opts" id="oGT"></div><h4>Your profile</h4><div id="prof"></div><input id="nick" maxlength="16" placeholder="Your name" autocomplete="off"><input id="clan" maxlength="4" placeholder="Clan tag (optional, up to 4 letters)" autocomplete="off"><h4>Insignia</h4><div class="opts" id="oAv"></div><h4>Team</h4><div class="opts" id="oT"></div><div id="mpinfo"></div><div id="roombox"><h4>Private room</h4><div id="rcur"></div><div class="rrow"><input id="rcode" maxlength="20" placeholder="Type a room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="ghost" id="rgo">Join room</button></div><div class="rrow"><button class="ghost" id="rnew">Create room</button><button class="ghost" id="rcopy">Copy invite link</button><button class="ghost" id="rleave">Leave room</button></div><div id="rinfo"></div></div></div>
       <h3 style="margin-top:18px">Loadout</h3>
       <h4>Class slot</h4><div class="opts" id="oCl"></div>
       <h4>Primary weapon</h4><div class="opts" id="oP"></div>
@@ -968,7 +968,7 @@ function updRemote(dt){
 function mpHud(){
  const g=GS;$('sc').textContent=G.score;$('kl').textContent=MP.k;$('wv').textContent=GT()==='ffa'?MP.k+' kills':`Allies ${g?g.s.A:0} · Axis ${g?g.s.X:0}`;
  const sb=$('sb');if(K.Tab){sb.style.display='block';const rows=[{n:MP.name+' (you)',tm:MP.team,k:MP.k,d:MP.d,av:LO.av,lv:lvlInfo(XP).l+1,me:1}];for(const r of MP.rem.values())rows.push({n:r.n,tm:r.tm,k:r.k,d:r.d,av:r.av,lv:r.lv});
-  const row=o=>`<div class="${o.me?'me':''}"><span>${avHTML(o.av)} ${esc(o.n)} <small>Lv ${o.lv||1}</small></span><span>${o.k} / ${o.d}</span></div>`;let html=`<h3>${GTN[GT()]} · ${rows.length} player${rows.length>1?'s':''}</h3>`;
+  const row=o=>`<div class="${o.me?'me':''}"><span>${avHTML(o.av)} ${esc(o.n)} <small>Lv ${o.lv||1}</small></span><span>${o.k} / ${o.d}</span></div>`;let html=`<h3>${GTN[GT()]} · ${rows.length} player${rows.length>1?'s':''}${ROOMCODE?' · Room '+ROOMCODE.toUpperCase():''}</h3>`;
   if(GT()==='ffa')html+=rows.sort((p,q)=>q.k-p.k).map(row).join('');else for(const t of['A','X'])html+=`<h3>${TEAMN[t]} · ${g?g.s[t]:0}</h3>`+rows.filter(o=>o.tm===t).sort((p,q)=>q.k-p.k).map(row).join('');
   if(sb._h!==html){sb.innerHTML=html;sb._h=html;}}
  else sb.style.display='none';}
@@ -1861,8 +1861,11 @@ function openChat(){if(!MP.on)return;const i=$('chatin');i.style.display='block'
 function sendChat(){const i=$('chatin'),m=i.value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);i.style.display='none';i.blur();if(!m)return;MP.chat={i:++chatN+Math.random().toString(36).slice(2,6),m};chatLine(`<b>${esc(MP.name)}:</b> ${esc(m)}`);mpPublish();}
 function chatPeer(peer,ps){const c=ps.ch;if(!c||typeof c.m!=='string'||typeof c.i!=='string')return;if(MP.chSeen.get(peer)===c.i)return;const first=!MP.chSeen.has(peer);MP.chSeen.set(peer,c.i);if(first&&!MP.on)return;chatLine(`<b class="${ps.tm===MP.team?'f':'e'}">${esc(String(ps.n||'Soldier').slice(0,16))}:</b> ${esc(c.m.slice(0,120))}`);}
 // private rooms (website only)
-const ROOMCODE=(/[#&]room=([a-z0-9-]{1,20})/i.exec(location.hash)||[])[1]||'';
-function useRoom(){const c=($('rcode').value||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);location.hash=(c?'room='+c+'&':'')+(MAPID!=='front'?'map='+MAPID:'');location.reload();}
+const ROOMCODE=((/[#&]room=([a-z0-9-]{1,20})/i.exec(location.hash)||[])[1]||'').toLowerCase();
+function newRoomCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+function roomLink(){return location.origin+location.pathname+'#room='+ROOMCODE+(MAPID!=='front'?'&map='+MAPID:'');}
+function copyRoom(){const u=roomLink();const ok=()=>{$('rinfo').textContent='Invite link copied. Send it to your friends.';};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copy this link',u));else prompt('Copy this link',u);}
+function useRoom(code){const c=(typeof code==='string'?code:($('rcode').value||'')).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20);if(typeof code!=='string'&&!c){$('rinfo').textContent='Type a code first, or press Create room.';$('rcode').focus();return;}location.hash=(c?'room='+c+'&':'')+(MAPID!=='front'?'map='+MAPID:'');location.reload();}
 
 /* ---------- batch 6: training range, prestige, outfits, calling cards, attack dogs, gun echo, movable touch buttons ---------- */
 // training range
@@ -1958,7 +1961,7 @@ async function sendFb(t,info){const m=(t.value||'').trim();if(m.length<2){t.focu
  const u=FB_SITE+'/feedback?msg='+encodeURIComponent(m)+'&mode='+encodeURIComponent(meta.mode)+'&device='+encodeURIComponent(meta.device);
  if(info){info.innerHTML='Could not send from here. <a href="'+u+'" target="_blank" rel="noopener">Open the feedback page</a> and press Send there.';}else{window.open(u,'_blank','noopener');pop('Feedback page opened','Press Send there');}}
 $('fbs').onclick=()=>sendFb($('fbt'),$('fbi'));$('fbs2').onclick=()=>sendFb($('fbt2'),null);
-$('rgo').onclick=useRoom;$('prest').onclick=doPrestige;$('tbedit').onclick=()=>editTB(true);$('tbdone').onclick=()=>editTB(false);$('tbreset').onclick=resetTB;applyTB();$('rcode').value=ROOMCODE;$('rinfo').textContent=ROOMCODE?`You're in private room "${ROOMCODE}". Friends join by entering the same code, or by opening this exact link.`:'Pick any code and share it with friends to play only with them.';if(NET!=='p2p')$('roombox').style.display='none';
+$('rgo').onclick=()=>useRoom();$('rnew').onclick=()=>useRoom(newRoomCode());$('rleave').onclick=()=>useRoom('');$('rcopy').onclick=copyRoom;$('rcode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')useRoom();});$('prest').onclick=doPrestige;$('tbedit').onclick=()=>editTB(true);$('tbdone').onclick=()=>editTB(false);$('tbreset').onclick=resetTB;applyTB();$('rcode').value='';$('rcur').innerHTML=ROOMCODE?`You're in room <b>${ROOMCODE.toUpperCase()}</b>`:'You\'re in the <b style="font-size:inherit;letter-spacing:0;color:#ddd">public</b> match';$('rcopy').style.display=$('rleave').style.display=ROOMCODE?'':'none';$('rinfo').textContent=ROOMCODE?'Only players with this code are in your match. Give friends the code, or copy the invite link.':'Press Create room for a new private code, or type a friend\'s code and press Join room.';if(NET!=='p2p')$('roombox').style.display='none';
 let VOL=store.get('t44-vol',1),FOV=store.get('t44-fov',72),GFX=store.get('t44-gfx',LOWGFX?'low':'high'),SHOWFPS=store.get('t44-fps',false);
 function applyGfx(){ren.setPixelRatio(Math.min(devicePixelRatio||1,GFX==='low'?1:1.5));ren.setSize(innerWidth,innerHeight);sun.castShadow=GFX!=='low';$('gfxH').setAttribute('aria-pressed',GFX==='high');$('gfxL').setAttribute('aria-pressed',GFX==='low');}
 $('vol').value=VOL;$('mus').value=MUSVOL;$('mus').oninput=e=>{MUSVOL=+e.target.value;store.set('t44-mus',MUSVOL);};$('fov').value=FOV;$('fovv').textContent=FOV+'°';$('fpsc').checked=SHOWFPS;applyGfx();
