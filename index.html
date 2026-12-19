@@ -1150,9 +1150,11 @@ function say(who,kind,force){if(MP.on)return;const now=performance.now();if(!for
 function setOrder(o){if(MP.on||!AL.length||G.state!=='play')return;G.ord=o==null?((G.ord||0)+1)%3:o;for(const a of AL)a.adv=null;
  banner('Squad: '+ORD[G.ord],G.ord===0?'Hold your posts on the fire step':G.ord===1?'Stay with me':'Push forward into no man\'s land',1.4);say(null,['hold','follow','adv'][G.ord],1);}
 function allyGoal(a){const o=MP.on?0:(G.ord||0);if(a.detT>0&&a.det)return a.det;if(a.medGo)return a.medGo;
- if(o===1){const live=AL.filter(x=>!x.dead&&!x.down);const k=Math.max(0,live.indexOf(a)),row=Math.floor(k/2)+1,side=k%2?1:-1,bx=Math.sin(P.yaw),bz=Math.cos(P.yaw);
-  return new V(P.p.x+bx*1.8*row+Math.cos(P.yaw)*side*1.4,0,P.p.z+bz*1.8*row-Math.sin(P.yaw)*side*1.4);}
- if(o===2){if(!a.adv)a.adv=new V(clamp(a.post.x+rnd(-4,4),-BX+3,BX-3),0,Math.max(-42,a.post.z-rnd(16,24)));return a.adv;}
+ if(o===1){const live=AL.filter(x=>!x.dead&&!x.down);const k=Math.max(0,live.indexOf(a)),bx=Math.sin(P.yaw),bz=Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
+  /* small squad: two files behind you. Big squad: a wide skirmish line, rows of up to 10, spreading out behind you */
+  const W=live.length>12?10:2,row=Math.floor(k/W)+1,col=k%W-(W-1)/2,sp=W>2?2.2:1.4;
+  return new V(P.p.x+bx*1.9*row+rx*col*sp,0,P.p.z+bz*1.9*row+rz*col*sp);}
+ if(o===2){if(!a.adv)a.adv=new V(clamp(a.post.x+rnd(-4,4),-BX+3,BX-3),0,Math.max(WIDE?WZ(-42):-42,a.post.z-rnd(16,24)));return a.adv;}
  return a.post;}
 function downAlly(a){a.down=true;a.downT=20;a.hp=0;a.dT=0;a.fall=Math.random()<.5?-1:1;a.tgt=null;a.medGo=null;
  if(!a.dmk){a.dmk=new R.Sprite(MEDM);a.dmk.scale.setScalar(.38);a.dmk.position.set(0,2.4,0);a.g.add(a.dmk);}a.dmk.visible=true;
@@ -1728,7 +1730,7 @@ function setupNormAtk(){G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
  for(const k of BUNK){const m=MGS.find(m=>m.bk&&Math.abs(m.seat.x-k.x)<3);spawnMG(k.x+.6,k.z-1.05,Math.PI);if(m)m.g.visible=false;}
  for(const c of[NCAS[0],NCAS[3]])if(c)spawnMG(c.x,c.z-.7,Math.PI);
  $('obj').innerHTML='<b>Objective</b>Get off the beach and take the bluff trench';banner('D-Day · Omaha Beach','Ramps down! Your squad is with you. Get to the shingle, then up the bluff to the trench (marked in orange)',6);SND.whistleCmd&&SND.whistleCmd();}
-function setupAttack(){if(NORM){setupNormAtk();return;}G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
+function setupAttack(){if(NORM){setupNormAtk();return;}G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;G.ord=1;
  const segs=enemySegs.filter(s=>s.kind==='enemy');let best=null,bd=1e9;for(const s of segs){const x=s.ax+s.dx*.5,z=s.az+s.dz*.5,d=Math.abs(x-P.p.x);if(d<bd){bd=d;best=new V(x,0,z);}}
  G.objP=best;best.y=th(best.x,best.z);
  if(!objMark){objMark=new R.Mesh(new R.CylinderGeometry(.35,.35,40,8,1,true),new R.MeshBasicMaterial({color:0xe8a33d,transparent:true,opacity:.28,depthWrite:false,fog:false}));scene.add(objMark);}
