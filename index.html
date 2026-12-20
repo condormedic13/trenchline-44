@@ -1636,7 +1636,7 @@ function streakKill(){G.streak=(G.streak||0)+1;
  if(G.streak===3&&!KS.recon){KS.recon=1;banner('Recon plane ready',TOUCH?'Tap Recon to call it in':'Press 3 to call it in',3);SND.ping&&SND.ping();}
  if(G.streak===4&&!KS.sup){KS.sup=1;banner('Supply drop ready',TOUCH?'Tap Supply to call it in':'Press 5 to call it in',3);SND.ping&&SND.ping();}
  if(G.streak===6&&!MP.on)giveArmour();
- if(G.streak===8&&!MP.on)releaseDogs();
+ // attack dogs removed
  if(G.streak===7&&!KS.air){KS.air=1;banner('Air strike ready',TOUCH?'Aim, then tap Air strike':'Aim down the field, then press 6',3);SND.ping&&SND.ping();}
  if(G.streak===5&&!KS.art){KS.art=1;banner('Artillery ready',TOUCH?'Aim, then tap Artillery':'Aim at a spot, then press 4',3);SND.ping&&SND.ping();}}
 let plane=null;
