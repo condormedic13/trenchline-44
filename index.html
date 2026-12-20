@@ -327,7 +327,7 @@ const artL=new R.PointLight(0xffa050,0,60,2);scene.add(artL);
 const MAPS=[{id:'front',name:'Western Front',cls:'Mud, craters and dead trees'},{id:'winter',name:'Winter Line',cls:'Snow-covered trenches'},{id:'village',name:'Ruined Village',cls:'Wrecked houses in no man\'s land'},{id:'forest',name:'Forest',cls:'Woods give cover to both sides'},{id:'beach',name:'Beachhead',cls:'Dunes above the sea · landing craft'},{id:'salient',name:'The Salient',cls:'Bigger map · three trench lines'},{id:'normandy',name:'Normandy · Omaha Beach',cls:'Tidal flat, shingle bank, bluffs and draws'},{id:'bulge',name:'Battle of the Bulge',cls:'Frozen Ardennes forest · foxholes in the snow'}];
 const MAPID=(()=>{const h=(/[#&]map=([a-z]+)/.exec(location.hash)||[])[1],m=h||store.get('t44-lo',{}).map||'front';return MAPS.some(x=>x.id===m)?m:'front';})();
 let MPV=MAPID==='front'?1:'m-'+MAPID+'-tdm';
-const NORM=MAPID==='normandy',WIDE=!NORM,EZ=WIDE?-800:-80,NMS=EZ+80,FOGK=WIDE?.3:1,WATY=-30.65,BLUFF=30,NBOATS=[{x:-58,z:-71},{x:-22,z:-72},{x:12,z:-70},{x:50,z:-72}],DRAWS=[-60,38],NCAS=[];
+const NORM=MAPID==='normandy',WIDE=!NORM,EZ=WIDE?-200:-80,NMS=EZ+80,FOGK=WIDE?.6:1,FAR=EZ<-300,WATY=-30.65,BLUFF=30,NBOATS=[{x:-58,z:-71},{x:-22,z:-72},{x:12,z:-70},{x:50,z:-72}],DRAWS=[-60,38],NCAS=[];
 const MPAL={front:['#6b5d48',['#4b4033','#857358','#5a4c3a','#3c3328','#6f6a4a'],0x5d5242],winter:['#d6dade',['#b4bcc4','#eef1f4','#c6ccd2','#9c968a','#e4e8eb'],0xc9ced3],village:['#6a6150',['#4d453a','#857a64','#5c5446','#3e382f','#7a7262'],0x5f5747],forest:['#56523a',['#3d3f2c','#6b6849','#4b4934','#35372a','#5d6440'],0x4f5038],beach:['#c4ad82',['#ab9670','#d6c398','#bca57a','#9c875f','#cfbb8e'],0xbca57c],salient:['#6b5d48',['#4b4033','#857358','#5a4c3a','#3c3328','#6f6a4a'],0x5d5242],normandy:['#c4ad82',['#ab9670','#d6c398','#bca57a','#9c875f','#cfbb8e'],0xbca57c],bulge:['#dfe3e6',['#c3cad0','#f2f4f6','#d2d8dd','#a9a59b','#e8ecee'],0xd3d8dc]}[MAPID];
 /* ---------- textures ---------- */
 function mkTex(s,draw,srgb=true){const c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d');draw(g,s);const t=new R.CanvasTexture(c);t.wrapS=t.wrapT=R.RepeatWrapping;if(srgb)t.encoding=R.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t;}
@@ -365,13 +365,13 @@ if(WIDE){trench('sap',[[-62,-2],[-63,-14],[-60,-26]]);trench('sap',[[-4,-2],[-6,
  trench('enemy2',zig(-80,80,14,EZ-28,1.6));trench('enemy2',zig(-60,60,15,EZ-58,1.5));
  for(const x of[-45,15,60])trench('comm',zz(x,EZ-1.5,EZ-27.5,5,3));for(const x of[-30,30])trench('comm',zz(x,EZ-28.5,EZ-57.5,4,3));
  for(const x of[-52,22,72])trench('sap',[[x,EZ+2],[x+1,EZ+14],[x-1,EZ+26]]);
- if(MAPID==='salient')trench('mid',zig(-90,90,10,-400,1.8));}
+ if(MAPID==='salient')trench('mid',zig(-90,90,10,EZ/2,1.8));}
 else{trench('comm',[[-45,-80],[-48,-95],[-44,-108]]);trench('comm',[[15,-80],[12,-96],[16,-108]]);trench('comm',[[60,-80],[63,-96],[58,-108]]);
  if(MAPID==='salient'){trench('mid',zig(-90,90,10,-40,1.8));trench('enemy2',zig(-90,90,12,-128,2));trench('comm',[[-44,-108],[-41,-128]]);trench('comm',[[16,-108],[13,-128]]);trench('comm',[[58,-108],[61,-128]]);}}
 const SB=new Map();for(const g of segs)for(let b=Math.floor(g.z0/8);b<=Math.floor(g.z1/8);b++){if(!SB.has(b))SB.set(b,[]);SB.get(b).push(g);}
 const craters=[];
 const nearTrench=(x,z,r)=>segs.some(s=>{let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=clamp(t,0,1);return Math.hypot(s.ax+s.dx*t-x,s.az+s.dz*t-z)<r;});
-for(let i=0,n=0,NC=WIDE?650:60;i<NC*10&&n<NC;i++){const x=rnd(-92,92),z=rnd(EZ+6,-7),r=rnd(1.8,4.2);if(!nearTrench(x,z,r*1.4+2)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+r)){craters.push({x,z,r,d:r*rnd(.32,.45)});n++;}}
+for(let i=0,n=0,NC=WIDE?Math.round(-EZ*.8):60;i<NC*10&&n<NC;i++){const x=rnd(-92,92),z=rnd(EZ+6,-7),r=rnd(1.8,4.2);if(!nearTrench(x,z,r*1.4+2)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+r)){craters.push({x,z,r,d:r*rnd(.32,.45)});n++;}}
 if(MAPID==='salient'&&!WIDE)for(let i=0,n=0;i<500&&n<30;i++){const x=rnd(-92,92),z=rnd(-124,-84),r=rnd(1.8,4.2);if(!nearTrench(x,z,r*1.4+2)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+r)){craters.push({x,z,r,d:r*rnd(.32,.45)});n++;}}
 for(let i=0,n=0;i<300&&n<16;i++){const x=rnd(-92,92),z=rnd(6,58),r=rnd(1.5,3);if(!nearTrench(x,z,r*1.4+2)){craters.push({x,z,r,d:r*.3});n++;}}
 const CB=new Map();for(const c of craters)for(let b=Math.floor((c.z-c.r*1.4)/8);b<=Math.floor((c.z+c.r*1.4)/8);b++){if(!CB.has(b))CB.set(b,[]);CB.get(b).push(c);}
@@ -440,7 +440,7 @@ wireLine(-92,92,-11,1.2);wireLine(-92,92,-17,1.5);wireLine(-92,92,WZ(-66),1.5);w
 {const g=new R.BufferGeometry();g.setAttribute('position',new R.Float32BufferAttribute(wireG,3));window.__wg=g;scene.add(new R.LineSegments(g,new R.LineBasicMaterial({color:0x2a2622})));}
 function deadTree(x,z){const h=rnd(3,8),y=th(x,z)-.2;const t=new R.Mesh(new R.CylinderGeometry(.1,.3,h,6),M.bark);t.position.set(x,y+h/2,z);t.rotation.set(rnd(-.15,.15),0,rnd(-.15,.15));t.castShadow=true;scene.add(t);solids.push(t);cols.push({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,y0:y,y1:y+h});
  for(let i=0;i<(rnd(1,4)|0);i++){const l=rnd(1,2.5),b=new R.Mesh(new R.CylinderGeometry(.04,.09,l,5),M.bark);b.position.set(x,y+h*rnd(.5,.9),z);b.rotation.set(rnd(-1.2,1.2),rnd(0,6),rnd(.6,1.2));b.translateY(l/2);b.castShadow=true;scene.add(b);}}
-for(let i=0,n=0,NT=WIDE?110:22;i<NT*14&&n<NT;i++){const x=rnd(-90,90),z=rnd(NORM?4:WZ(-100),55);if(!nearTrench(x,z,3)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r)){deadTree(x,z);n++;}}
+for(let i=0,n=0,NT=WIDE?Math.round(-EZ/7):22;i<NT*14&&n<NT;i++){const x=rnd(-90,90),z=rnd(NORM?4:WZ(-100),55);if(!nearTrench(x,z,3)&&!craters.some(c=>Math.hypot(c.x-x,c.z-z)<c.r)){deadTree(x,z);n++;}}
 
 if(!NORM){const x=-34,z=-44,y=th(x,z)-.2;box(7,2.6,.6,M.stone,x,y,z,{col:true,shot:true,map:'rgba(150,140,120,1)',des:260});box(.6,1.8,4,M.stone,x-3.2,y,z+2.2,{col:true,shot:true,map:'rgba(150,140,120,1)',des:220});box(3,1.2,.6,M.stone,x+5,y,z+.5,{col:true,shot:true,map:'rgba(150,140,120,1)',des:180});}
 {const x=-62,z=NORM?-54:-30,y=th(x,z)-.3;box(2.3,1.3,5,M.char,x,y,z,{col:true,shot:true,map:'rgba(60,55,45,1)'});fires.push({p:new V(x,y+1.4,z+1)});}
@@ -637,7 +637,7 @@ function spawnEnemy(){
  let x=s.ax+s.dx*t,z=s.az+s.dz*t;const land=NORM&&G.mode!=='atk';if(land){const b=NBOATS[Math.random()*NBOATS.length|0];x=b.x+rnd(-1.4,1.4);z=b.z+rnd(-2,3.5);}
  const sm=mkSoldier();sm.g.position.set(x,th(x,z),z);scene.add(sm.g);
  const rifle=!land&&(G.var==='og'||NORM)||!land&&s.kind==='enemy'&&Math.random()<(G.var==='snp'?.65:.3);
- if(WIDE&&!land&&G.var!=='og'&&G.mode!=='atk'){if(rifle){x=rnd(-85,85);z=rnd(-260,-150);}else if(Math.random()<.85){x=rnd(-85,85);z=rnd(-330,-170);}sm.g.position.set(x,th(x,z),z);}
+ if(FAR&&!land&&G.var!=='og'&&G.mode!=='atk'){if(rifle){x=rnd(-85,85);z=rnd(-260,-150);}else if(Math.random()<.85){x=rnd(-85,85);z=rnd(-330,-170);}sm.g.position.set(x,th(x,z),z);}
  const e={...sm,p:sm.g.position,hp:100,los:false,losT:rnd(0,.3),fireT:rnd(2,4),role:rifle?'rifle':'assault',post:rifle?new V(x,0,z+1.2):null,
   mode:'adv',modeT:rnd(2,4),ph:0,dead:false,dT:0,seen:0,nadeT:rnd(8,18),yaw:0,moving:false,crouch:0,stT:0,lp:new V(x,0,z),det:new V(),detT:0,goal:new V(rnd(-80,80),0,rnd(-50,-20))};
  for(const m of sm.parts){m.userData.e=e;hitM.push(m);}E.push(e);G.alive++;
@@ -962,7 +962,7 @@ function mpEvent(r,e){gtEvent(r,e);
 function mpSpawn(){
  const segsT=GT()==='ffa'?segs.filter(s=>s.kind!=='comm'&&s.kind!=='sap'&&s.az>-40):MP.team==='A'?segs.filter(s=>s.kind==='front'):enemySegs;let best=null,bd=-1;
  for(let k=0;k<10;k++){const s=segsT[Math.random()*segsT.length|0],t=rnd(.1,.9),x=s.ax+s.dx*t,z=s.az+s.dz*t;let nd=999;for(const r of MP.rem.values())if(r.tm!==MP.team&&r.al)nd=Math.min(nd,Math.hypot(r.tgt.x-x,r.tgt.z-z));if(nd>bd){bd=nd;best=[x,z];}}
- if(WIDE&&GT()!=='ffa'&&MP.team!=='A')best=[rnd(-80,80),rnd(-130,-110)];
+ if(FAR&&GT()!=='ffa'&&MP.team!=='A')best=[rnd(-80,80),rnd(-130,-110)];
  if(NORM&&GT()!=='ffa'&&MP.team!=='A'){const b=NBOATS[Math.random()*NBOATS.length|0];best=[b.x+rnd(-1.4,1.4),b.z+rnd(0,3.5)];}P.p.set(best[0],th(best[0],best[1]),best[1]);P.v.set(0,0,0);P.yaw=MP.team==='A'?0:Math.PI;P.pitch=0;P.hp=100;P.lastHit=9;P.climb=null;P.cy=null;P.crouch=false;
  for(const w of WS){w.cur=w.mag;w.reserve=w.res*G.eq.am;}G.frag=G.eq.frag;G.smoke=G.eq.smoke;G.at=G.eq.at||0;G.sat=G.eq.sat||0;G.rg=G.eq.rg||0;reloading=0;cd=0;MP.dead=0;vmFor(W()).g.visible=true;}
 function mpRetag(){for(const r of MP.rem.values()){if(r.tag)r.tag.visible=r.tm===MP.team;else if(r.tm===MP.team){r.tag=mkTag(r.n);r.sm.g.add(r.tag);}}}
@@ -1031,7 +1031,7 @@ function updAllies(dt){
    a.tag.visible=v;}
   a.lastHit+=dt;if(a.lastHit>5)a.hp=Math.min(100+(a.lv||0)*15,a.hp+10*dt);a.duck-=dt;
   // go to the fire step post unless an enemy is in the trench nearby
-  const gp=allyGoal(a);let mx=gp.x-a.p.x,mz=gp.z-a.p.z;if(Math.hypot(mx,mz)<.3)mx=mz=0;const ml=Math.hypot(mx,mz),moving=ml>.3,asp=(ml>6?4.6:3)*(NORM&&a.p.y<WATY-.4?.6:1);
+  const gp=allyGoal(a);let mx=gp.x-a.p.x,mz=gp.z-a.p.z;if(Math.hypot(mx,mz)<(!MP.on&&G.ord===1?1.2:.3))mx=mz=0;const ml=Math.hypot(mx,mz),moving=ml>.3,asp=(ml>6?4.6:3)*(NORM&&a.p.y<WATY-.4?.6:1);
   if(moving){a.p.x+=mx/ml*asp*dt;a.p.z+=mz/ml*asp*dt;collide(a.p,.35,a.p.y,1.9);a.ph+=dt*8;}
   const pd=Math.hypot(P.p.x-a.p.x,P.p.z-a.p.z);if(pd<.7&&pd>.001){a.p.x-=(P.p.x-a.p.x)/pd*(.7-pd);a.p.z-=(P.p.z-a.p.z)/pd*(.7-pd);}
   const gy=groundAt(a.p.x,a.p.z,a.p.y+1);a.p.y+=(gy-a.p.y)*Math.min(1,dt*8);
@@ -1147,13 +1147,20 @@ const SAY={kill:['Got one!','Enemy down!','Got him!','Scratch one!','He\'s down!
 function say(who,kind,force){if(MP.on)return;const now=performance.now();if(!force&&now<(G.sayAt||0))return;G.sayAt=now+2600;
  if(!who){const l=AL.filter(a=>!a.dead&&!a.down);if(!l.length)return;who=l[Math.random()*l.length|0].name;}
  const L=SAY[kind];feed(`<span class="sq">${esc(who)}:</span> ${L[Math.random()*L.length|0]}`);tn(1300,1300,.04,.04,'square');tn(1000,1000,.04,.03,'square',.06);}
-function setOrder(o){if(MP.on||!AL.length||G.state!=='play')return;G.ord=o==null?((G.ord||0)+1)%3:o;for(const a of AL)a.adv=null;
+function setOrder(o){if(MP.on||!AL.length||G.state!=='play')return;G.ord=o==null?((G.ord||0)+1)%3:o;G.slotGen=(G.slotGen||0)+1;G.slotN=0;G.fo=null;for(const a of AL)a.adv=null;
  banner('Squad: '+ORD[G.ord],G.ord===0?'Hold your posts on the fire step':G.ord===1?'Stay with me':'Push forward into no man\'s land',1.4);say(null,['hold','follow','adv'][G.ord],1);}
 function allyGoal(a){const o=MP.on?0:(G.ord||0);if(a.detT>0&&a.det)return a.det;if(a.medGo)return a.medGo;
- if(o===1){const live=AL.filter(x=>!x.dead&&!x.down);const k=Math.max(0,live.indexOf(a)),bx=Math.sin(P.yaw),bz=Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
-  /* small squad: two files behind you. Big squad: a wide skirmish line, rows of up to 10, spreading out behind you */
-  const W=live.length>12?10:2,row=Math.floor(k/W)+1,col=k%W-(W-1)/2,sp=W>2?2.2:1.4;
-  return new V(P.p.x+bx*1.9*row+rx*col*sp,0,P.p.z+bz*1.9*row+rz*col*sp);}
+ if(o===1){
+  /* the formation is anchored to a point that only moves when you move more than 3 m, and it faces the way you are
+     advancing (or the objective), not the way you look, so the squad doesn't swirl around you */
+  if(!G.fo){G.fo=P.p.clone();G.fd=G.objP?new V(G.objP.x-P.p.x,0,G.objP.z-P.p.z).normalize():new V(0,0,-1);}
+  {const dx=P.p.x-G.fo.x,dz=P.p.z-G.fo.z,d=Math.hypot(dx,dz);if(d>3){const k=(d-3)/d;G.fo.x+=dx*k;G.fo.z+=dz*k;
+    const want=G.objP&&G.mode==='atk'?new V(G.objP.x-G.fo.x,0,G.objP.z-G.fo.z):new V(dx,0,dz);if(want.lengthSq()>1e-4){want.normalize();G.fd.lerp(want,.08).normalize();}}}
+  if(a.slotGen!==G.slotGen){a.slotGen=G.slotGen;a.slot=G.slotN=(G.slotN||0)+1;a.jx=rnd(-1.3,1.3);a.jz=rnd(-1.3,1.3);}
+  const k=a.slot-1,LAY=24,layer=Math.floor(k/LAY),j=Math.floor((k%LAY)/2),side=k%2?1:-1,big=AL.length>12;
+  const lat=big?side*(j+1)*3.6+a.jx:side*1.6,back=big?3+j*1.5+layer*8+a.jz:2+Math.floor(k/2)*2;
+  const fx=G.fd.x,fz=G.fd.z,rx=-fz,rz=fx;
+  return new V(clamp(G.fo.x-fx*back+rx*lat,-BX+2,BX-2),0,G.fo.z-fz*back+rz*lat);}
  if(o===2){if(!a.adv)a.adv=new V(clamp(a.post.x+rnd(-4,4),-BX+3,BX-3),0,Math.max(WIDE?WZ(-42):-42,a.post.z-rnd(16,24)));return a.adv;}
  return a.post;}
 function downAlly(a){a.down=true;a.downT=20;a.hp=0;a.dT=0;a.fall=Math.random()<.5?-1:1;a.tgt=null;a.medGo=null;
@@ -1267,7 +1274,7 @@ function mkHorse(){const g=new R.Group();const b=new R.Mesh(B(.62,.66,1.7),horse
  const legs=[];for(const[x,z]of[[-.18,.68],[.18,.68],[-.18,-.68],[.18,-.68]]){const l=new R.Group();l.position.set(x,.95,z);const m=new R.Mesh(B(.13,.95,.14),horseM);m.position.y=-.47;l.add(m);g.add(l);legs.push(l);}g.userData.legs=legs;scene.add(g);return g;}
 function cavalryCharge(){if(G.var==='og'||NORM)return;if(G.coop)return;if(MP.on||G.state!=='play')return;banner('Cavalry charge!','Riders are charging across no man\'s land',2.4);say(null,'cav',1);SND.whistleCmd();
  const o=G.offN,m=G.medN,f=G.flmN;G.offN=G.medN=G.flmN=0;
- for(let i=0;i<6;i++){spawnEnemy();const e=E[E.length-1];e.role='assault';e.post=null;e.cav=1;e.hp=90;e.fireT=1e9;e.horse=mkHorse();e.p.x=clamp(P.p.x+(i-2.5)*7+rnd(-2,2),-85,85);e.p.z=(WIDE?-230:-66)+rnd(-3,3);e.p.y=th(e.p.x,e.p.z)+1.05;}
+ for(let i=0;i<6;i++){spawnEnemy();const e=E[E.length-1];e.role='assault';e.post=null;e.cav=1;e.hp=90;e.fireT=1e9;e.horse=mkHorse();e.p.x=clamp(P.p.x+(i-2.5)*7+rnd(-2,2),-85,85);e.p.z=(FAR?-230:EZ+14)+rnd(-3,3);e.p.y=th(e.p.x,e.p.z)+1.05;}
  G.offN=o;G.medN=m;G.flmN=f;}
 // night raid scouts
 function nightRaid(){if(G.var==='og'||NORM)return;if(MP.on||G.state!=='play')return;const o=G.offN,m=G.medN,f=G.flmN;G.offN=G.medN=G.flmN=0;const n=3+(Math.random()<.5?1:0);
@@ -1404,7 +1411,7 @@ function isClan(cl){const m=cleanTag(LO.clan);return !!m&&cl===m;}
 function hostId(){let h=MP.peer||'';for(const k of MP.rem.keys())if(k<h)h=k;return h;}
 function amHost(){return MP.on&&hostId()===MP.peer;}
 const DOMF=[{n:'A',x:-50,z:-40},{n:'B',x:0,z:-42},{n:'C',x:50,z:-40}];
-const CTFH={A:{x:-10,z:7},X:{x:10,z:NORM?-52:WIDE?-120:-87}};
+const CTFH={A:{x:-10,z:7},X:{x:10,z:NORM?-52:FAR?-120:EZ-7}};
 const SDS=[{n:'A',x:-30},{n:'B',x:30}];for(const s of SDS)s.z=frontZ(s.x)+.2;
 let GS=null,GSP=null,gtObjs=null,holdT=0;
 function newGS(m){const g={m:m||1,v:0,gt:GT(),s:{A:0,X:0},win:'',wt:0};
@@ -1654,7 +1661,7 @@ function melee(){if(melT>0||G.state!=='play'||P.mg||(MP.on&&MP.dead))return;cons
 
 // enemy machine-gun nests
 function spawnMG(px,pz,face){if(NORM&&px==null)return;const segs=enemySegs.filter(s=>s.kind==='enemy');if(!segs.length)return;const s=segs[Math.random()*segs.length|0],t=rnd(.2,.8);
- let x=px??s.ax+s.dx*t,z=pz??s.az+s.dz*t+1.2;if(WIDE&&px==null&&G.var!=='og'&&G.mode!=='atk'){x=rnd(-70,70);z=rnd(-230,-170);}const sm=mkSoldier();sm.g.position.set(x,groundAt(x,z,th(x,z)+3),z);scene.add(sm.g);
+ let x=px??s.ax+s.dx*t,z=pz??s.az+s.dz*t+1.2;if(FAR&&px==null&&G.var!=='og'&&G.mode!=='atk'){x=rnd(-70,70);z=rnd(-230,-170);}const sm=mkSoldier();sm.g.position.set(x,groundAt(x,z,th(x,z)+3),z);scene.add(sm.g);
  const gun=new R.Group();const bd=new R.Mesh(B(.12,.14,.9),M.metal||M.nade);bd.position.set(.1,1.38,.55);gun.add(bd);const bl=new R.Mesh(new R.CylinderGeometry(.03,.03,.6,6),M.metal||M.nade);bl.rotation.x=Math.PI/2;bl.position.set(.1,1.4,1.25);gun.add(bl);
  for(let k=-2;k<=2;k++){const sb=new R.Mesh(B(.55,.28,.38),M.sand||M.mud);sb.position.set(k*.52,1.05+(k%2?0:.04),1.05-Math.abs(k)*.12);sb.rotation.y=k*.25;gun.add(sb);}
  if(px==null)sm.g.add(gun);
@@ -1703,7 +1710,7 @@ function updFlares(dt){if(!NIGHT)return;flareT-=dt;
   if(f.t<=0){f.l.intensity=0;f.s.visible=false;}}}
 
 // enemy snipers
-function spawnSniper(){if(NORM)return;const x=rnd(-70,70),z=WIDE&&G.mode!=='atk'?rnd(-250,-190):rnd(-76,-64)+NMS;const sm=mkSoldier();sm.g.position.set(x,groundAt(x,z,th(x,z)+3),z);scene.add(sm.g);
+function spawnSniper(){if(NORM)return;const x=rnd(-70,70),z=FAR&&G.mode!=='atk'?rnd(-250,-190):rnd(-76,-64)+NMS;const sm=mkSoldier();sm.g.position.set(x,groundAt(x,z,th(x,z)+3),z);scene.add(sm.g);
  const gl=new R.Sprite(new R.SpriteMaterial({map:ftex,color:0xffffff,blending:R.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));gl.scale.setScalar(.9);gl.position.set(.12,1.45,.5);gl.visible=false;sm.g.add(gl);
  const e={...sm,p:sm.g.position,hp:100,los:false,losT:0,fireT:0,role:'snp',post:new V(x,0,z),mode:'hold',modeT:999,ph:0,dead:false,dT:0,seen:0,nadeT:999,yaw:0,moving:false,crouch:.6,stT:0,lp:new V(x,0,z),det:new V(),detT:0,goal:new V(x,0,z),aim:-rnd(1,3),gl};
  for(const m of sm.parts){m.userData.e=e;hitM.push(m);}E.push(e);G.alive++;feed('<span class="h">Enemy sniper! Watch for the scope glint</span>');}
@@ -1722,7 +1729,7 @@ function stepPos(){for(let k=0;k<40;k++){const s=frontSegs[Math.random()*frontSe
   for(let o=.4;o<2.6;o+=.08){const px=cx+nx*o,pz=cz+nz*o;if(Math.abs(th(px,pz)-(base(px,pz)-.9))<.07&&Math.abs(th(px+nx*.25,pz+nz*.25)-th(px,pz))<.1){const v=new V(px+nx*.12,0,pz+nz*.12);if(E.every(e=>e.dead||!e.post||e.post.distanceTo(v)>1.6))return v;break;}}}return null;}
 function setupNormAtk(){G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
  const b=NBOATS[1+(Math.random()*2|0)];P.p.set(b.x,th(b.x,b.z+1),b.z+1);P.v.set(0,0,0);P.yaw=Math.PI;P.pitch=0;P.cy=null;
- AL.forEach((a,i)=>{const bb=i<5?b:NBOATS[(i-5)%NBOATS.length],j=i<5?i:Math.floor((i-5)/NBOATS.length),x=bb.x+(i<5?(i%2?1:-1)*1.1:((j%3)-1)*1.1),z=bb.z-.6-Math.floor(i<5?i/2:j/3)*1.5;a.p.set(x,th(x,z),z);a.yaw=Math.PI;a.g.rotation.y=Math.PI;});G.ord=1;
+ AL.forEach((a,i)=>{const bb=i<5?b:NBOATS[(i-5)%NBOATS.length],j=i<5?i:Math.floor((i-5)/NBOATS.length),x=bb.x+(i<5?(i%2?1:-1)*1.1:((j%3)-1)*1.1),z=bb.z-.6-Math.floor(i<5?i/2:j/3)*1.5;a.p.set(x,th(x,z),z);a.yaw=Math.PI;a.g.rotation.y=Math.PI;});G.ord=1;G.slotGen=(G.slotGen||0)+1;G.slotN=0;G.fo=null;
  const[fx,fz]=frontPts[10];const best=new V(fx,th(fx,fz),fz);G.objP=best;
  if(!objMark){objMark=new R.Mesh(new R.CylinderGeometry(.35,.35,40,8,1,true),new R.MeshBasicMaterial({color:0xe8a33d,transparent:true,opacity:.28,depthWrite:false,fog:false}));scene.add(objMark);}
  objMark.visible=true;objMark.position.set(best.x,best.y+20,best.z);
@@ -1730,7 +1737,7 @@ function setupNormAtk(){G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;
  for(const k of BUNK){const m=MGS.find(m=>m.bk&&Math.abs(m.seat.x-k.x)<3);spawnMG(k.x+.6,k.z-1.05,Math.PI);if(m)m.g.visible=false;}
  for(const c of[NCAS[0],NCAS[3]])if(c)spawnMG(c.x,c.z-.7,Math.PI);
  $('obj').innerHTML='<b>Objective</b>Get off the beach and take the bluff trench';banner('D-Day · Omaha Beach','Ramps down! Your squad is with you. Get to the shingle, then up the bluff to the trench (marked in orange)',6);SND.whistleCmd&&SND.whistleCmd();}
-function setupAttack(){if(NORM){setupNormAtk();return;}G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;G.ord=1;
+function setupAttack(){if(NORM){setupNormAtk();return;}G.inter=1e9;G.cap=0;G.reinT=25;G.wave=1;G.ord=1;G.slotGen=(G.slotGen||0)+1;G.slotN=0;G.fo=null;
  const segs=enemySegs.filter(s=>s.kind==='enemy');let best=null,bd=1e9;for(const s of segs){const x=s.ax+s.dx*.5,z=s.az+s.dz*.5,d=Math.abs(x-P.p.x);if(d<bd){bd=d;best=new V(x,0,z);}}
  G.objP=best;best.y=th(best.x,best.z);
  if(!objMark){objMark=new R.Mesh(new R.CylinderGeometry(.35,.35,40,8,1,true),new R.MeshBasicMaterial({color:0xe8a33d,transparent:true,opacity:.28,depthWrite:false,fog:false}));scene.add(objMark);}
@@ -2132,7 +2139,7 @@ function update(dt){
  else{G.spawnT-=dt;if(G.toSpawn>0&&G.alive<Math.min(64+G.wave*8,100)&&G.spawnT<=0){spawnEnemy();G.toSpawn--;G.spawnT=rnd(.12,.3);}
   G.tankT-=dt;if(G.tankN>0&&G.tankT<=0){spawnTank();G.tankN--;G.tankT=30;}
   G.waveT=(G.waveT||0)+dt;
-  if(G.alive+G.toSpawn>0&&G.waveT>(WIDE?110:75)){G.inter=5;G.waveT=0;banner('Reinforcements!',NORM?'More landing craft are coming in':G.var==='og'?'More riflemen are filling their trench':'The next wave is going over the top. Some of the last wave are still out there',4);}
+  if(G.alive+G.toSpawn>0&&G.waveT>(WIDE?90:75)){G.inter=5;G.waveT=0;banner('Reinforcements!',NORM?'More landing craft are coming in':G.var==='og'?'More riflemen are filling their trench':'The next wave is going over the top. Some of the last wave are still out there',4);}
   else if(G.toSpawn<=0&&G.tankN<=0&&G.alive<=0){G.inter=9;const b=G.wave*250;G.score+=b;for(let j=tanks.length-1;j>=0;j--){const t=tanks[j];if(t.dead&&t.dT>40){scene.remove(t.g);const ci=cols.indexOf(t.col);if(ci>=0)cols.splice(ci,1);tanks.splice(j,1);}}banner('Wave '+G.wave+' repelled','+'+b+' · Resupply at the ammo crate in the trench',4);campCheck();}}
  hud(dt);}
 
