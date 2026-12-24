@@ -2,8 +2,8 @@
 // details, so listing the store returns the whole board in one request, already in score order.
 const { put, list } = require('@vercel/blob');
 
-const MODES = ['solo', 'og', 'atk', 'surv', 'hc', 'snp', 'gun', 'pist', 'bolt', 'oitc', 'camp', 'coop'];
-const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient', 'normandy', 'bulge', 'desert', 'stalingrad', 'verdun', 'passch', 'kursk', 'leningrad', 'iwo'];
+const MODES = ['solo', 'og', 'atk', 'surv', 'hc', 'snp', 'gun', 'pist', 'bolt', 'oitc', 'mel', 'jugg', 'camp', 'coop'];
+const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient', 'normandy', 'bulge', 'desert', 'stalingrad', 'verdun', 'passch', 'kursk', 'leningrad', 'iwo', 'somme', 'ypres', 'hurtgen', 'tobruk', 'jungle'];
 const cors = (res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
