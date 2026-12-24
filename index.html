@@ -2327,7 +2327,7 @@ function hud(dt){
  $('sc').textContent=G.score;$('wv').textContent=G.mode==='train'?`Range · ${Math.ceil(G.trT||0)}s · ${G.trHits||0} hits`:G.mode==='atk'?`Attack · ${G.alive} defenders`:'Wave '+Math.max(1,G.wave)+(G.inter>0&&G.wave>0?` · next in ${Math.ceil(G.inter)}s`:G.wave>0?` · ${G.toSpawn+G.alive+(G.tankN||0)} left`:'');$('kl').textContent=G.kills;
  const intr=inTrench(P.p.x,P.p.z,P.p.y),exposed=!intr||(P.p.y+P.eye>base(P.p.x,P.p.z)+.35);
  {const h=Math.max(0,Math.min(100,Math.round(P.hp)));if(h!==window.__hpL){window.__hpL=h;$('hpn').textContent=h;$('hpf').style.width=h+'%';$('arm').textContent=P.armor>0?'Armour '+Math.ceil(P.armor):'';$('hpw').className=h<=30?'low':h<=60?'mid':'';}}
- G.rested=intr&&exposed&&!P.crouch&&adsT>.5&&spd<.5&&!inBunk(P.p);
+ G.rested=intr&&exposed&&!P.crouch&&adsT>.5&&Math.hypot(P.v.x,P.v.z)<.5&&!inBunk(P.p);
  if((G.heat||0)>0){G.heat=Math.max(0,G.heat-dt*.8);if(G.heat>2.5&&Math.random()<dt*G.heat*1.5){const mz=cam.localToWorld(new V(adsT>.5?0:.16,adsT>.5?-.04:-.12,-.75));emit(mz,{c:0xbfbfbf,size:.05,grow:.35,life:.9,v:new V(0,.35,0),op:.28});}}
  $('stance').textContent=(G.cook>0?'Cooking grenade… '+Math.max(0,3-G.cook).toFixed(1)+'s · ':'')+(P.prone?'Prone · ':'')+(G.bino?(G.peri?'Trench periscope · ':'Binoculars · '):'')+(inBunk(P.p)?'In the bunker':!intr?'Over the top · exposed':exposed?(G.rested?'Rifle rested on the parapet':'On the fire step · exposed'):'In cover below the parapet')+(!MP.on&&AL.some(a=>!a.dead)?' · Squad: '+ORD[G.ord||0]:'')+(!MP.on&&radioOp()?(G.morT>0?' · Mortars in '+Math.ceil(G.morT)+'s':' · Mortars ready (M)'):'')+(W()&&W().jam?' · JAMMED — '+(TOUCH?'tap Reload':'press R'):(G.mud||0)>.35?' · Muddy gun — resupply to clean it':'');
  const nearSup=supD()<2.6;const h=$('hint');
