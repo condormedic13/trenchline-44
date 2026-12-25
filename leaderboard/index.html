@@ -15,14 +15,15 @@ td.r,th.r{text-align:right}tr:first-child td{color:var(--acc);font-weight:700}
 </style></head><body><main>
 <h1>Trenchline <span>'44</span> leaderboard</h1>
 <div class="sub">The top 100 scores sent from the game. <a href="/">Play the game</a></div>
-<table><thead><tr><th>#</th><th>Name</th><th class="r">Score</th><th class="r">Wave</th><th class="r">Kills</th><th>Mode</th><th>Map</th></tr></thead><tbody id="b"><tr><td colspan="7">Loading…</td></tr></tbody></table>
+<p style="margin:6px 0"><button data-wk="0">All time</button> <button data-wk="1">This week</button></p><table><thead><tr><th>#</th><th>Name</th><th class="r">Score</th><th class="r">Wave</th><th class="r">Kills</th><th>Mode</th><th>Map</th></tr></thead><tbody id="b"><tr><td colspan="7">Loading…</td></tr></tbody></table>
 <div class="meta" id="m"></div>
 </main>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE={solo:'Solo',og:'OG Trenches',atk:'Attack',surv:'Survival',hc:'Hardcore',snp:'Sniper only',gun:'Gun Game',pist:'Pistols only',bolt:'Bolt-action only',oitc:'One in the chamber',mel:'Melee only',jugg:'Juggernaut',camp:'Campaign',coop:'Co-op'},MAP={front:'Western Front',winter:'Winter Line',village:'Ruined Village',forest:'Forest',beach:'Beachhead',salient:'The Salient',normandy:'Normandy',bulge:'Battle of the Bulge',desert:'El Alamein',stalingrad:'Stalingrad',verdun:'Verdun',passch:'Passchendaele',kursk:'Kursk',leningrad:'Leningrad',iwo:'Iwo Jima',somme:'The Somme',ypres:'Ypres',hurtgen:'Hürtgen Forest',tobruk:'Tobruk',jungle:'Guadalcanal'};
-fetch('/api/leaderboard',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;const b=document.getElementById('b');
+function load(wk){document.querySelectorAll('[data-wk]').forEach(x=>x.style.fontWeight=(x.dataset.wk==='1')===wk?'700':'400');fetch('/api/leaderboard'+(wk?'?week=1':''),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;const b=document.getElementById('b');
  b.innerHTML=d.items.length?d.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="r">${x.s}</td><td class="r">${x.w}</td><td class="r">${x.k}</td><td>${MODE[x.m]||''}</td><td>${MAP[x.p]||''}</td></tr>`).join(''):'<tr><td colspan="7">No scores yet. Be the first!</td></tr>';
- document.getElementById('m').textContent=d.total+' scores sent so far';}).catch(()=>{document.getElementById('b').innerHTML='<tr><td colspan="7">The leaderboard could not be loaded right now.</td></tr>';});
+ document.getElementById('m').textContent=d.total+' scores sent so far';}).catch(()=>{document.getElementById('b').innerHTML='<tr><td colspan="7">The leaderboard could not be loaded right now.</td></tr>';})}
+document.querySelectorAll('[data-wk]').forEach(x=>x.onclick=()=>load(x.dataset.wk==='1'));load(false);
 </script>
 </body></html>

@@ -41,7 +41,9 @@ module.exports = async (req, res) => {
         cursor = r.hasMore ? r.cursor : undefined;
       } while (cursor && blobs.length < 5000);
       blobs.sort((a, b) => (a.pathname < b.pathname ? -1 : 1));
-      const items = blobs.slice(0, 100).map((x) => unb64(x.pathname.split('-').slice(3).join('-').replace(/\.json$/, ''))).filter(Boolean);
+      const week = /[?&]week=1/.test(req.url || '');
+      const all = (week ? blobs : blobs.slice(0, 100)).map((x) => unb64(x.pathname.split('-').slice(3).join('-').replace(/\.json$/, ''))).filter(Boolean);
+      const items = (week ? all.filter((x) => x.t && x.t > Date.now() - 7 * 864e5) : all).slice(0, 100);
       res.setHeader('Cache-Control', 'no-store');
       res.status(200).json({ ok: true, total: blobs.length, items });
       return;
