@@ -3,7 +3,7 @@
 const { put, list } = require('@vercel/blob');
 
 const MODES = ['solo', 'og', 'atk', 'surv', 'hc', 'snp', 'gun', 'pist', 'bolt', 'oitc', 'mel', 'jugg', 'free', 'camp', 'coop'];
-const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient', 'normandy', 'bulge', 'desert', 'stalingrad', 'verdun', 'passch', 'kursk', 'leningrad', 'iwo', 'somme', 'ypres', 'hurtgen', 'tobruk', 'jungle'];
+const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient', 'normandy', 'bulge', 'desert', 'stalingrad', 'verdun', 'passch', 'kursk', 'leningrad', 'iwo', 'somme', 'ypres', 'hurtgen', 'tobruk', 'jungle', 'gallipoli', 'cassino', 'anzio', 'arnhem', 'okinawa'];
 const cors = (res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
