@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global stats · Trenchline '44</title>
+<style>
+:root{--bg:#16150f;--card:#22201a;--ink:#e9e3d3;--mut:#a59f8e;--acc:#e8a33d;--line:#3d3a2f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin-bottom:24px}a{color:var(--acc)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+td.r,th.r{text-align:right}tr:first-child td{color:var(--acc);font-weight:700}
+.meta{font-size:13px;color:var(--mut);margin-top:12px}
+</style></head><body><main>
+<h1>Trenchline <span>'44</span> global stats</h1>
+<div class="sub">Totals from every score sent from the game. <a href="/">Play the game</a> · <a href="/leaderboard/">Leaderboard</a></div>
+<div id="tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px"></div>
+<h3>Top 10 by total kills</h3>
+<table><thead><tr><th>#</th><th>Name</th><th class="r">Games</th><th class="r">Kills</th><th class="r">Best score</th></tr></thead><tbody id="tp"><tr><td colspan="5">Loading…</td></tr></tbody></table>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px"><div><h3>Most played maps</h3><table><tbody id="mp"></tbody></table></div><div><h3>Most played modes</h3><table><tbody id="md"></tbody></table></div></div>
+<p class="meta" id="m"></p>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAP={"front": "Western Front", "winter": "Winter Line", "village": "Ruined Village", "forest": "Forest", "beach": "Beachhead", "salient": "The Salient", "normandy": "Normandy \u00b7 Omaha Beach", "bulge": "Battle of the Bulge", "desert": "El Alamein", "stalingrad": "Stalingrad", "verdun": "Verdun", "passch": "Passchendaele", "kursk": "Kursk", "leningrad": "Leningrad", "iwo": "Iwo Jima", "somme": "The Somme", "ypres": "Ypres", "hurtgen": "H\u00fcrtgen Forest", "tobruk": "Tobruk", "gallipoli": "Gallipoli", "cassino": "Monte Cassino", "anzio": "Anzio", "arnhem": "Arnhem", "okinawa": "Okinawa", "jungle": "Guadalcanal"},MODE={"solo": "Solo", "og": "OG Trenches", "atk": "Attack", "surv": "Survival", "hc": "Hardcore", "snp": "Sniper only", "gun": "Gun Game", "pist": "Pistols only", "bolt": "Bolt-action only", "oitc": "One in the chamber", "mel": "Melee only", "free": "After the war", "mus": "Museum", "inf": "Infection", "koth": "King of the Hill", "pat": "Patrol", "lms": "Last man standing", "tt": "Time trial", "pilot": "Rescue the pilot", "batt": "Destroy the battery", "raid": "Night raid", "esc": "Escort the runner", "fly": "Fighter pilot", "kc": "Kill confirmed", "wire": "Wire cutters", "holdb": "Hold the bridge", "blowb": "Blow the bridge", "fline": "Frontline", "jugg": "Juggernaut", "train": "Training range", "camp": "Campaign", "coop": "Co-op", "mp": "Multiplayer"};
+const tile=(v,l)=>`<div style="background:var(--card);border:1px solid var(--line);padding:12px"><div style="font-size:26px;font-weight:700;color:var(--acc)">${Number(v).toLocaleString()}</div><div style="font-size:13px;color:var(--mut)">${l}</div></div>`;
+const rows=(o,N)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<tr><td>${esc(N[k]||k)}</td><td class="r">${v}</td></tr>`).join('')||'<tr><td>None yet</td></tr>';
+fetch('/api/leaderboard?stats=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;
+ document.getElementById('tiles').innerHTML=tile(d.games,'Games recorded')+tile(d.players,'Players')+tile(d.kills,'Enemies defeated')+tile(d.bestWave,'Highest wave')+tile(d.week,'Games this week');
+ document.getElementById('tp').innerHTML=d.top.length?d.top.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="r">${x.games}</td><td class="r">${x.kills}</td><td class="r">${x.best}</td></tr>`).join(''):'<tr><td colspan="5">No scores yet. Be the first!</td></tr>';
+ document.getElementById('mp').innerHTML=rows(d.maps,MAP);document.getElementById('md').innerHTML=rows(d.modes,MODE);
+ document.getElementById('m').textContent='Updated just now';}).catch(()=>{document.getElementById('tp').innerHTML='<tr><td colspan="5">The stats could not be loaded right now.</td></tr>';});
+</script></main></body></html>

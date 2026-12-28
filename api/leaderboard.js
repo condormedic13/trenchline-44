@@ -2,8 +2,8 @@
 // details, so listing the store returns the whole board in one request, already in score order.
 const { put, list } = require('@vercel/blob');
 
-const MODES = ['solo', 'og', 'atk', 'surv', 'hc', 'snp', 'gun', 'pist', 'bolt', 'oitc', 'mel', 'jugg', 'free', 'camp', 'coop'];
-const MAPS = ['front', 'winter', 'village', 'forest', 'beach', 'salient', 'normandy', 'bulge', 'desert', 'stalingrad', 'verdun', 'passch', 'kursk', 'leningrad', 'iwo', 'somme', 'ypres', 'hurtgen', 'tobruk', 'jungle', 'gallipoli', 'cassino', 'anzio', 'arnhem', 'okinawa'];
+const MODES = ['solo','og','atk','surv','hc','snp','gun','pist','bolt','oitc','mel','free','mus','inf','koth','pat','lms','tt','pilot','batt','raid','esc','fly','kc','wire','holdb','blowb','fline','jugg','train','camp','coop','mp'];
+const MAPS = ['front','winter','village','forest','beach','salient','normandy','bulge','desert','stalingrad','verdun','passch','kursk','leningrad','iwo','somme','ypres','hurtgen','tobruk','gallipoli','cassino','anzio','arnhem','okinawa','jungle'];
 const cors = (res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
@@ -41,6 +41,22 @@ module.exports = async (req, res) => {
         cursor = r.hasMore ? r.cursor : undefined;
       } while (cursor && blobs.length < 5000);
       blobs.sort((a, b) => (a.pathname < b.pathname ? -1 : 1));
+      if (/[?&]stats=1/.test(req.url || '')) {
+        const all = blobs.map((x) => unb64(x.pathname.split('-').slice(3).join('-').replace(/\.json$/, ''))).filter(Boolean);
+        const maps = {}, modes = {}, players = {};
+        let kills = 0, bestWave = 0, week = 0;
+        for (const x of all) {
+          kills += x.k || 0; bestWave = Math.max(bestWave, x.w || 0);
+          maps[x.p] = (maps[x.p] || 0) + 1; modes[x.m] = (modes[x.m] || 0) + 1;
+          const pl = players[x.n] || (players[x.n] = { n: x.n, games: 0, kills: 0, best: 0 });
+          pl.games++; pl.kills += x.k || 0; pl.best = Math.max(pl.best, x.s || 0);
+          if (x.t && x.t > Date.now() - 7 * 864e5) week++;
+        }
+        const top = Object.values(players).sort((a, b) => b.kills - a.kills).slice(0, 10);
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(200).json({ ok: true, games: all.length, players: Object.keys(players).length, kills, bestWave, week, maps, modes, top });
+        return;
+      }
       const week = /[?&]week=1/.test(req.url || '');
       const all = (week ? blobs : blobs.slice(0, 100)).map((x) => unb64(x.pathname.split('-').slice(3).join('-').replace(/\.json$/, ''))).filter(Boolean);
       const items = (week ? all.filter((x) => x.t && x.t > Date.now() - 7 * 864e5) : all).slice(0, 100);
