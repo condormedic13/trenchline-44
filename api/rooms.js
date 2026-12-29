@@ -1,6 +1,6 @@
 // Open-room list for Trenchline '44. A player in a coded room who ticks "List this room" checks in
-// every 30 seconds; each check-in is one blob whose name holds the room details, so listing the
-// store returns the whole list in one request. Check-ins older than 90 seconds are treated as gone.
+// every 2 minutes; each check-in is one blob whose name holds the room details, so listing the
+// store returns the whole list in one request. Check-ins older than 5 minutes are treated as gone.
 const { put, list, del } = require('@vercel/blob');
 
 const cors = (res) => {
@@ -11,7 +11,7 @@ const cors = (res) => {
 const int = (v, lo, hi) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64url');
 const unb64 = (s) => { try { return JSON.parse(Buffer.from(s, 'base64url').toString('utf8')); } catch (e) { return null; } };
-const LIVE = 90 * 1000;
+const LIVE = 5 * 60 * 1000;
 
 async function all(prefix) {
   const out = [];

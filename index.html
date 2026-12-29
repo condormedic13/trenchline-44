@@ -1400,7 +1400,7 @@ function seenFriend(n){const f=FRIENDS.find(f=>f.n===n);if(f){f.room=ROOMCODE||'
 function squadOf(peer,tm){const ids=[MP.team===tm?MP.peer:null,...[...MP.rem.values()].filter(r=>r.tm===tm).map(r=>r.peer)].filter(Boolean).sort();return Math.floor(Math.max(0,ids.indexOf(peer))/4);}
 const SQNM=['Able','Baker','Charlie','Dog','Easy','Fox'];
 const RSITE=/(^|\.)vercel\.app$/.test(location.hostname);let LISTRM=store.get('t44-rlist',false),RLIST=[];
-function roomCheckIn(){if(!MP.on||!ROOMCODE||!LISTRM)return;const now=performance.now();if(now-(G.rlT||-1e9)<30000)return;G.rlT=now;const lvs=[lvlInfo(XP).l+1,...[...MP.rem.values()].map(r=>r.lv||1)];
+function roomCheckIn(){if(!MP.on||!ROOMCODE||!LISTRM)return;const now=performance.now();if(now-(G.rlT||-1e9)<120000)return;G.rlT=now;const lvs=[lvlInfo(XP).l+1,...[...MP.rem.values()].map(r=>r.lv||1)];
  fetch((RSITE?'':FB_SITE)+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:ROOMCODE,map:MAPID,gt:GT(),n:lvs.length,lv:Math.round(lvs.reduce((a,b)=>a+b,0)/lvs.length)})}).catch(()=>{});}
 function joinRoom(code,map){location.hash='room='+code+(map&&map!=='front'?'&map='+map:'');location.reload();}
 function loadRooms(){const el=$('rooms');if(!el)return;el.textContent='Looking for open rooms…';fetch((RSITE?'':FB_SITE)+'/api/rooms',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)throw 0;RLIST=d.items||[];
@@ -2746,7 +2746,7 @@ $('shareSetup').onclick=()=>{const u=setupLink();(navigator.clipboard?navigator.
 function renderFriends(){const el=$('frl');if(!el)return;el.innerHTML=FRIENDS.length?'Friends: '+FRIENDS.map(f=>esc(f.n)+(f.room?` <a href="#" data-jr="${esc(f.room)}" data-jm="${esc(f.map||'front')}">join their last room (${esc(f.room)})</a>`:'')).join(' · '):'Friends: none yet. Add players from the pause menu in multiplayer.';
  for(const a of el.querySelectorAll('[data-jr]'))a.onclick=ev=>{ev.preventDefault();location.hash='room='+a.dataset.jr+(a.dataset.jm!=='front'?'&map='+a.dataset.jm:'');location.reload();};}
 renderFriends();
-$('rlist').checked=LISTRM;$('rlist').onchange=e=>{LISTRM=e.target.checked;store.set('t44-rlist',LISTRM);G.rlT=-1e9;};$('rref').onclick=loadRooms;$('rqm').onclick=()=>{if(!RLIST.length){loadRooms();setTimeout(quickMatch,1500);}else quickMatch();};setTimeout(loadRooms,1200);
+$('rlist').checked=LISTRM;$('rlist').onchange=e=>{LISTRM=e.target.checked;store.set('t44-rlist',LISTRM);G.rlT=-1e9;};$('rref').onclick=loadRooms;$('rqm').onclick=()=>{if(!RLIST.length){loadRooms();setTimeout(quickMatch,1500);}else quickMatch();};$('rooms').textContent='Press Refresh to see open rooms.';
 let ROTA=store.get('t44-rota',false);$('rota').checked=ROTA;$('rota').onchange=e=>{ROTA=e.target.checked;store.set('t44-rota',ROTA);};
 $('fpsc').onchange=e=>{SHOWFPS=e.target.checked;store.set('t44-fps',SHOWFPS);$('fps').style.display=SHOWFPS?'block':'none';};$('fps').style.display=SHOWFPS?'block':'none';
 renderMenu();
