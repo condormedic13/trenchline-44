@@ -24,7 +24,7 @@ async function all(prefix) {
   return out;
 }
 const parse = (b) => {
-  const m = /^rooms\/([a-z0-9-]{1,20})~(\d+)~([A-Za-z0-9_-]+)\.json$/.exec(b.pathname);
+  const m = /^rooms\/([a-z0-9-]{1,20})\/(\d+)-([A-Za-z0-9_-]+)\.json$/.exec(b.pathname);
   if (!m) return null;
   const info = unb64(m[3]);
   return info ? { code: m[1], t: +m[2], ...info, url: b.url } : null;
@@ -42,9 +42,9 @@ module.exports = async (req, res) => {
       if (!/^[a-z0-9-]{1,20}$/.test(code)) { res.status(400).json({ ok: false, error: 'Bad room code.' }); return; }
       const info = { m: String(b.map || 'front').replace(/[^a-z]/g, '').slice(0, 16), g: String(b.gt || 'tdm').replace(/[^a-z]/g, '').slice(0, 8),
         n: int(b.n, 1, 64), lv: int(b.lv, 1, 999) };
-      const old = await all('rooms/' + code + '~');
+      const old = await all('rooms/' + code + '/');
       const t = Date.now();
-      await put('rooms/' + code + '~' + t + '~' + b64(JSON.stringify(info)) + '.json', '1', { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+      await put('rooms/' + code + '/' + t + '-' + b64(JSON.stringify(info)) + '.json', '1', { access: 'private', contentType: 'application/json', addRandomSuffix: false });
       if (old.length) await del(old.map((x) => x.url));
       res.status(200).json({ ok: true });
       return;
@@ -67,6 +67,7 @@ module.exports = async (req, res) => {
     }
     res.status(405).json({ ok: false, error: 'Method not allowed' });
   } catch (e) {
+    console.error('rooms api', e && e.message);
     res.status(500).json({ ok: false, error: 'The room list is not available right now.' });
   }
 };
